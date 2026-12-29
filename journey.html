@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة العميد — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F0F1E8;
+    --paper-2:#E4E7D9;
+    --ink:#22231F;
+    --ink-2:#3E3F37;
+    --muted:#6E6F62;
+    --red:#B2352A;
+    --green:#28453A;
+    --hair:#C2C4B1;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; overflow-x:clip; }
+  body{ overflow-x:clip; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    font-family:'IBM Plex Sans Arabic', Tahoma, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.8;
+    background-image:
+      linear-gradient(to right, rgba(40,69,58,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(40,69,58,.045) 1px, transparent 1px);
+    background-size:96px 96px;
+  }
+  .wrap{ max-width:1200px; margin-inline:auto; padding-inline:28px; }
+  h1,h2,.display{ font-family:'Rakkas', 'IBM Plex Sans Arabic', serif; font-weight:400; line-height:1.1; }
+
+  /* ===== شريط العدد + الهيدر ===== */
+  .issue-strip{ background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:500; }
+  .issue-strip .wrap{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:5px; }
+  .issue-strip .mid{ color:var(--paper); opacity:.75; }
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .site-header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:12px; }
+  .brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+  .brand-mark{
+    width:46px; height:46px; border-radius:50%;
+    border:2.5px solid var(--red); color:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas', serif; font-size:19px; transform:rotate(-7deg);
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--red);
+  }
+  .brand-name{ font-family:'Rakkas', serif; font-size:27px; line-height:1; }
+  .brand-sub{ display:block; font-size:11.5px; color:var(--muted); line-height:1.5; }
+  .site-nav{ display:flex; gap:26px; }
+  .site-nav a{ color:var(--ink); text-decoration:none; font-size:15.5px; font-weight:500; }
+  .site-nav a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+
+  .btn{
+    display:inline-block; font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size:16.5px; font-weight:600; text-decoration:none; line-height:1.4;
+    padding:11px 28px 13px; border:2px solid var(--ink); border-radius:3px;
+    color:var(--ink); background:var(--paper); cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary{ background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+  .btn-primary:hover{ box-shadow:2px 2px 0 var(--red); }
+  .btn-small{ font-size:15px; padding:7px 20px 9px; box-shadow:3px 3px 0 var(--ink); }
+  a:focus-visible, button:focus-visible{ outline:3px solid var(--red); outline-offset:3px; }
+  .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  .btn[disabled]:hover{ transform:none; }
+
+  /* ===== عنوان الصفحة ===== */
+  .page-head{ padding-block:44px 22px; }
+  .page-head h1{ font-size:clamp(52px, 6.5vw, 90px); letter-spacing:-.5px; margin-bottom:8px; }
+  .page-head p{ font-size:19px; color:var(--ink-2); max-width:58ch; }
+
+  /* ===== التذكرة ===== */
+  .journey{ padding-block:10px 16px; }
+  .ticket{
+    display:grid; grid-template-columns:288px 1fr;
+    border:2px solid var(--ink); border-radius:5px; background:var(--paper);
+    box-shadow:6px 6px 0 var(--ink); overflow:hidden;
+    scroll-margin-top:96px;
+  }
+  .rail{ background:var(--paper-2); border-inline-end:2px dashed var(--ink); display:flex; flex-direction:column; }
+  .rail-head{ display:flex; justify-content:space-between; align-items:baseline; padding:14px 18px 10px; border-bottom:1px solid var(--hair); }
+  .rail-title{ font-family:'Rakkas', serif; font-size:27px; line-height:1; }
+  .rail-no{ font-size:12.5px; color:var(--muted); }
+  .rail-list{ list-style:none; position:relative; padding:14px 0 8px; flex:1; }
+  .rail-list::before{
+    content:""; position:absolute; top:36px; bottom:32px; right:34px;
+    border-right:2px dashed var(--ink-2); opacity:.4;
+  }
+  .rail-list li{ position:relative; }
+  .stop{
+    display:flex; align-items:center; gap:12px; width:100%;
+    background:none; border:0; font-family:inherit; color:inherit;
+    text-align:right; padding:9px 16px; cursor:pointer; line-height:1.4;
+  }
+  .stop:disabled{ cursor:default; }
+  .stop-n{
+    flex:0 0 36px; width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas', serif; font-size:20px; line-height:1; padding-top:2px;
+    border:2px solid var(--ink); background:var(--paper); color:var(--ink);
+    position:relative; z-index:1;
+  }
+  .stop-body b{ display:block; font-family:'Rakkas', serif; font-weight:400; font-size:23px; line-height:1.15; }
+  .stop-body small{ display:block; font-size:13px; color:var(--muted); line-height:1.5; }
+  .stop[data-state="done"] .stop-n{ background:var(--red); border-color:var(--red); color:var(--paper); font-size:18px; padding-top:0; }
+  .stop[data-state="now"] .stop-n{ background:var(--ink); border-color:var(--ink); color:var(--paper); box-shadow:0 0 0 4px rgba(178,53,42,.28); }
+  .stop[data-state="now"]{ box-shadow:inset 6px 0 0 var(--red); background:var(--paper); }
+  .stop[data-state="next"] .stop-n{ border-color:var(--hair); color:var(--muted); background:var(--paper-2); }
+  .stop[data-state="next"] .stop-body b{ color:var(--muted); }
+  .stop[data-state="done"]:hover .stop-body b{ text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2px; text-decoration-color:var(--red); }
+  .rail-foot{ border-top:1px solid var(--hair); padding:10px 18px 12px; font-size:12.5px; color:var(--muted); }
+
+  .panel{ padding:24px 32px 34px; min-width:0; }
+  .panel h2:focus{ outline:none; }
+  .st-kicker{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-weight:700; color:var(--red); font-size:16px; margin-bottom:4px; }
+  .st-count{ color:var(--muted); font-weight:500; font-size:13.5px; }
+  .panel h2{ font-size:clamp(32px, 3.4vw, 44px); margin-bottom:4px; }
+  .st-sub{ color:var(--muted); font-size:16px; margin-bottom:14px; }
+  .rule{ border:0; border-top:2.5px solid var(--ink); height:0; margin-bottom:22px; position:relative; }
+  .rule::after{ content:""; position:absolute; top:3px; right:0; left:0; border-top:1px solid var(--ink); }
+  .step[hidden]{ display:none; }
+
+  /* المحطة ١ — الحساب */
+  .auth-switch{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+  .f-opt{
+    font-family:'IBM Plex Sans Arabic', sans-serif; font-size:15.5px; font-weight:600;
+    color:var(--ink); background:var(--paper); border:2px solid var(--ink); border-radius:3px;
+    padding:6px 18px 8px; cursor:pointer; line-height:1.4;
+  }
+  .f-opt:hover{ background:var(--paper-2); }
+  .f-opt[aria-pressed="true"]{ background:var(--ink); color:var(--paper); box-shadow:3px 3px 0 var(--red); }
+  .auth-form{ max-width:430px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+  .field{ width:100%; }
+  .field label{ display:block; font-size:15px; font-weight:700; margin-bottom:4px; }
+  .field input{
+    width:100%; font-family:inherit; font-size:16.5px; color:var(--ink);
+    background:var(--paper); border:2px solid var(--ink); border-radius:3px;
+    padding:9px 14px 11px; line-height:1.5; text-align:right;
+  }
+  .field input[type="password"]{ direction:rtl; }
+  .field input::placeholder{ color:var(--muted); opacity:.75; }
+  .field input:focus-visible{ outline:3px solid var(--red); outline-offset:2px; }
+  .field input[aria-invalid="true"]{ border-color:var(--red); }
+  .pass-wrap{ position:relative; }
+  .pass-wrap input{ padding-left:80px; }
+  .pass-toggle{
+    position:absolute; left:8px; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13.5px; font-weight:700;
+    color:var(--ink-2); background:var(--paper-2); border:1.5px solid var(--ink);
+    border-radius:3px; padding:2px 12px 4px; cursor:pointer; line-height:1.5;
+  }
+  .pass-toggle:hover{ background:var(--ink); color:var(--paper); }
+  .pass-toggle:focus-visible{ outline:3px solid var(--red); outline-offset:2px; }
+  .form-err{ color:var(--red); font-size:15px; font-weight:600; }
+  .form-err[hidden]{ display:none; }
+
+  /* المحطة ٢ — الصف */
+  .pick-row{ display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; margin-bottom:14px; }
+  .pick-lab{ font-family:'Rakkas', serif; font-size:25px; line-height:1; color:var(--red); min-width:66px; }
+  .pick-opts{ display:flex; gap:10px; flex-wrap:wrap; }
+  .st-actions{ margin-top:22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+
+  /* المحطة ٣ — الكورس */
+  .grade-line{ font-size:16px; color:var(--ink-2); margin-bottom:14px; }
+  .grade-line b{ color:var(--ink); font-weight:700; }
+  .pack-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .pack{
+    text-align:right; font-family:inherit; color:var(--ink); cursor:pointer;
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .pack:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .pack[aria-pressed="true"]{ background:var(--paper-2); box-shadow:5px 5px 0 var(--red); }
+  .pack .p-title{ font-family:'Rakkas', serif; font-size:24px; line-height:1.3; }
+  .pack .p-desc{ font-size:14.5px; color:var(--muted); line-height:1.65; }
+  .pack .p-price{ margin-top:6px; font-size:23px; font-weight:700; line-height:1.3; }
+  .pack .p-price small{ font-size:13.5px; font-weight:500; color:var(--muted); }
+  .pack .p-mark{ display:none; font-size:13.5px; font-weight:700; color:var(--red); }
+  .pack[aria-pressed="true"] .p-mark{ display:inline-block; }
+
+  /* المحطة ٤ — الدفع */
+  .receipt{ border:2px solid var(--ink); border-radius:4px; background:var(--paper-2); max-width:480px; padding:4px 18px; margin-bottom:18px; }
+  .rc-row{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:9px 0; border-bottom:1px dashed var(--hair); font-size:16px; }
+  .rc-row:last-child{ border-bottom:0; }
+  .rc-row span{ color:var(--muted); font-size:14.5px; flex:0 0 auto; }
+  .rc-row b{ font-weight:700; }
+  .rc-total{ padding:12px 0 10px; }
+  .rc-total span{ color:var(--ink); font-weight:700; font-size:15.5px; }
+  .rc-total b{ font-size:25px; }
+  .pay-note{ font-size:14px; color:var(--muted); margin-top:10px; }
+
+  /* المحطة ٥ — الوصول */
+  .done-box{ position:relative; border:2px solid var(--ink); border-radius:4px; background:var(--paper-2); padding:22px 24px 24px; max-width:560px; }
+  .done-hello{ font-family:'Rakkas', serif; font-size:30px; line-height:1.25; margin-bottom:6px; }
+  .done-sub{ font-size:16px; color:var(--ink-2); margin-bottom:14px; }
+  .done-box .receipt{ background:var(--paper); margin-bottom:16px; }
+  .done-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+  .done-stamp{
+    position:absolute; width:112px; height:112px; left:-24px; top:-44px;
+    transform:rotate(-12deg); pointer-events:none;
+  }
+  .done-stamp svg{ width:100%; height:100%; display:block; }
+  @keyframes stamp-hit{
+    0%{ opacity:0; transform:rotate(-22deg) scale(1.7); }
+    60%{ opacity:1; transform:rotate(-10deg) scale(.95); }
+    80%{ transform:rotate(-13.5deg) scale(1.03); }
+    100%{ opacity:.95; transform:rotate(-12deg) scale(1); }
+  }
+  .done-stamp{ opacity:0; animation:stamp-hit .5s cubic-bezier(.2,.75,.3,1) .15s both; }
+  @media (prefers-reduced-motion: reduce){
+    .done-stamp{ animation:none; opacity:.95; }
+  }
+
+  /* ===== الفوتر ===== */
+  .site-footer{ border-top:2px solid var(--ink); margin-top:48px; padding-block:36px 26px; background:var(--paper-2); }
+  .footer-grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:30px; margin-bottom:28px; }
+  .footer-grid h4{ font-family:'Rakkas', serif; font-weight:400; font-size:22px; margin-bottom:8px; }
+  .footer-grid p, .footer-grid a{ font-size:15.5px; color:var(--ink-2); }
+  .footer-grid ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .footer-grid a{ text-decoration:none; }
+  .footer-grid a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .footer-bottom{
+    border-top:1px solid var(--hair); padding-top:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .socials{ display:flex; gap:18px; flex-wrap:wrap; }
+  .socials a{ font-size:14.5px; font-weight:500; color:var(--ink-2); text-decoration:none; }
+  .socials a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .copy{ font-size:13.5px; color:var(--muted); }
+
+  /* ===== الموبايل ===== */
+  @media (max-width: 920px){
+    .site-nav{ display:none; }
+    .ticket{ grid-template-columns:1fr; }
+    .rail{ border-inline-end:0; border-bottom:2px dashed var(--ink); }
+    .rail-head{ padding:10px 16px 4px; border-bottom:0; }
+    .rail-foot{ display:none; }
+    .rail-list{ display:grid; grid-template-columns:repeat(5,1fr); padding:4px 6px 10px; }
+    .rail-list::before{ display:none; }
+    .stop{ flex-direction:column; gap:4px; padding:6px 2px; text-align:center; align-items:center; }
+    .stop-body b{ font-size:17px; }
+    .stop-body small{ display:none; }
+    .stop[data-state="now"]{ box-shadow:inset 0 -5px 0 var(--red); }
+    .panel{ padding:20px 20px 28px; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 640px){
+    .issue-strip .mid{ display:none; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding-inline:18px; }
+    .brand-sub{ display:none; }
+    .footer-grid{ grid-template-columns:1fr; gap:22px; }
+    .page-head{ padding-top:32px; }
+    .pack-grid{ grid-template-columns:1fr; }
+    .pick-lab{ min-width:0; width:100%; }
+    .stop-body b{ font-size:15px; }
+    .stop-n{ width:30px; height:30px; flex-basis:30px; font-size:17px; }
+    .done-hello{ font-size:26px; padding-inline-end:84px; }
+    .done-stamp{ width:94px; height:94px; left:-18px; top:-36px; }
+    .rc-total b{ font-size:22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="issue-strip">
+  <div class="wrap">
+    <span>العدد الأول — السنة الدراسية ٢٠٢٦ / ٢٠٢٧</span>
+    <span class="mid">التاريخ لأهل التاريخ</span>
+    <span>أونلاين — لكل محافظات مصر</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">العميد</span>
+      <span>
+        <span class="brand-name">العميد</span>
+        <span class="brand-sub">أحمد زايد — مدرس التاريخ</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="index.html">الرئيسية</a>
+      <a href="courses.html">الكورسات</a>
+      <a href="about.html">عن العميد</a>
+      <a href="index.html#faq">الأسئلة</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="journey.html" aria-current="page">ادخل الرحلة</a>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>رحلة العميد</h1>
+      <p>خمس محطات من الإسكندرية لأسوان: حسابك، صفك، كورسك، الدفع، وأول محاضرة. خلّصهم في دقيقة وادخل المنصة.</p>
+    </div>
+  </div>
+
+  <section class="journey" aria-label="رحلة العميد">
+    <div class="wrap">
+      <div class="ticket" id="ticket">
+
+        <aside class="rail" aria-label="محطات الرحلة">
+          <div class="rail-head">
+            <span class="rail-title">تذكرة الرحلة</span>
+            <span class="rail-no">٥ محطات</span>
+          </div>
+          <ol class="rail-list">
+            <li>
+              <button type="button" class="stop" data-go="1" data-state="now" aria-current="step">
+                <span class="stop-n">١</span>
+                <span class="stop-body"><b>الإسكندرية</b><small>حسابك</small></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="stop" data-go="2" data-state="next" disabled>
+                <span class="stop-n">٢</span>
+                <span class="stop-body"><b>القاهرة</b><small>صفك</small></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="stop" data-go="3" data-state="next" disabled>
+                <span class="stop-n">٣</span>
+                <span class="stop-body"><b>المنيا</b><small>كورسك</small></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="stop" data-go="4" data-state="next" disabled>
+                <span class="stop-n">٤</span>
+                <span class="stop-body"><b>أسيوط</b><small>الدفع</small></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="stop" data-go="5" data-state="next" disabled>
+                <span class="stop-n">٥</span>
+                <span class="stop-body"><b>أسوان</b><small>أول محاضرة</small></span>
+              </button>
+            </li>
+          </ol>
+          <div class="rail-foot">التاريخ لأهل التاريخ — ٢٠٢٦ / ٢٠٢٧</div>
+        </aside>
+
+        <div class="panel">
+
+          <!-- المحطة ١ -->
+          <div class="step" data-step="1">
+            <p class="st-kicker"><span>المحطة ١ — الإسكندرية</span><span class="st-count">١ من ٥</span></p>
+            <h2>اعمل حسابك وادخل</h2>
+            <p class="st-sub">دقيقة واحدة وتفتح أول محطة — بالاسم والموبايل وكلمة السر وبس.</p>
+            <hr class="rule">
+            <div class="auth-switch" role="group" aria-label="حساب جديد ولا تسجيل دخول">
+              <button type="button" class="f-opt" data-mode="new" aria-pressed="true">حساب جديد</button>
+              <button type="button" class="f-opt" data-mode="login" aria-pressed="false">عندي حساب</button>
+            </div>
+            <form class="auth-form" id="authForm" novalidate>
+              <div class="field" id="nameField">
+                <label for="fName">الاسم بالكامل</label>
+                <input id="fName" type="text" autocomplete="name" placeholder="مثلاً: محمد أحمد">
+              </div>
+              <div class="field">
+                <label for="fPhone">رقم الموبايل</label>
+                <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="٠١٠ ٠٠٠٠ ٠٠٠٠">
+              </div>
+              <div class="field">
+                <label for="fPass">كلمة السر</label>
+                <div class="pass-wrap">
+                  <input id="fPass" type="password" autocomplete="new-password" placeholder="٤ حروف على الأقل">
+                  <button type="button" class="pass-toggle" data-for="fPass" aria-pressed="false">إظهار</button>
+                </div>
+              </div>
+              <div class="field" id="pass2Field">
+                <label for="fPass2">تأكيد كلمة السر</label>
+                <div class="pass-wrap">
+                  <input id="fPass2" type="password" autocomplete="new-password" placeholder="اكتبها تاني">
+                  <button type="button" class="pass-toggle" data-for="fPass2" aria-pressed="false">إظهار</button>
+                </div>
+              </div>
+              <p class="form-err" id="authErr" role="alert" hidden></p>
+              <button class="btn btn-primary" type="submit" id="authBtn">اعمل حسابك وكمّل</button>
+            </form>
+          </div>
+
+          <!-- المحطة ٢ -->
+          <div class="step" data-step="2" hidden>
+            <p class="st-kicker"><span>المحطة ٢ — القاهرة</span><span class="st-count">٢ من ٥</span></p>
+            <h2>اختار صفك</h2>
+            <p class="st-sub">عام ولا أزهر ولا بكالوريا — وبعدها السنة. ده اللي هيظبطلك كورساتك.</p>
+            <hr class="rule">
+            <div class="pick-row">
+              <span class="pick-lab">الشعبة</span>
+              <div class="pick-opts" id="jType" role="group" aria-label="الشعبة">
+                <button type="button" class="f-opt" data-type="عام" aria-pressed="true">عام</button>
+                <button type="button" class="f-opt" data-type="أزهر" aria-pressed="false">أزهر</button>
+                <button type="button" class="f-opt" data-type="بكالوريا" aria-pressed="false">بكالوريا</button>
+              </div>
+            </div>
+            <div class="pick-row">
+              <span class="pick-lab">السنة</span>
+              <div class="pick-opts" id="jYear" role="group" aria-label="السنة الدراسية"></div>
+            </div>
+            <div class="st-actions">
+              <button type="button" class="btn btn-primary" id="next2">كمّل للمنيا</button>
+            </div>
+          </div>
+
+          <!-- المحطة ٣ -->
+          <div class="step" data-step="3" hidden>
+            <p class="st-kicker"><span>المحطة ٣ — المنيا</span><span class="st-count">٣ من ٥</span></p>
+            <h2>اختار كورسك</h2>
+            <p class="st-sub">٤ باقات لكل صف — اختار اللي على مقاسك.</p>
+            <hr class="rule">
+            <p class="grade-line">الباقات المتاحة لـ <b id="gradeName">أولى ثانوي عام</b></p>
+            <div class="pack-grid" id="packGrid" role="group" aria-label="الباقات"></div>
+            <div class="st-actions">
+              <button type="button" class="btn btn-primary" id="next3" disabled>كمّل لأسيوط</button>
+            </div>
+          </div>
+
+          <!-- المحطة ٤ -->
+          <div class="step" data-step="4" hidden>
+            <p class="st-kicker"><span>المحطة ٤ — أسيوط</span><span class="st-count">٤ من ٥</span></p>
+            <h2>ادفع، والكود يوصلك فورًا</h2>
+            <p class="st-sub">راجع طلبك واختار طريقة الدفع.</p>
+            <hr class="rule">
+            <div class="receipt" id="receipt4"></div>
+            <div class="pick-row">
+              <span class="pick-lab">الدفع</span>
+              <div class="pick-opts" id="payOpts" role="group" aria-label="طريقة الدفع">
+                <button type="button" class="f-opt" data-pay="فوري" aria-pressed="true">فوري</button>
+                <button type="button" class="f-opt" data-pay="إنستاباي" aria-pressed="false">إنستاباي</button>
+                <button type="button" class="f-opt" data-pay="محفظة إلكترونية" aria-pressed="false">محفظة إلكترونية</button>
+              </div>
+            </div>
+            <div class="st-actions">
+              <button type="button" class="btn btn-primary" id="payBtn">ادفع</button>
+            </div>
+            <p class="pay-note">الدفع أونلاين — والكود بيوصلك على موبايلك فورًا.</p>
+          </div>
+
+          <!-- المحطة ٥ -->
+          <div class="step" data-step="5" hidden>
+            <p class="st-kicker"><span>المحطة ٥ — أسوان</span><span class="st-count">٥ من ٥</span></p>
+            <h2>ابدأ رحلتك</h2>
+            <p class="st-sub">آخر محطة — ومن هنا الرحلة بتبدأ.</p>
+            <hr class="rule">
+            <div class="done-box">
+              <div class="done-stamp" aria-hidden="true">
+                <svg viewBox="0 0 220 220">
+                  <circle cx="110" cy="110" r="104" fill="none" stroke="#B2352A" stroke-width="7"/>
+                  <circle cx="110" cy="110" r="92" fill="none" stroke="#B2352A" stroke-width="2.5"/>
+                  <path id="arcTop" d="M 28,110 A 82,82 0 0 1 192,110" fill="none"/>
+                  <text font-size="25" font-weight="700" fill="#B2352A" font-family="Rakkas, serif">
+                    <textPath href="#arcTop" startOffset="50%" text-anchor="middle">الرحلة بدأت</textPath>
+                  </text>
+                  <text x="110" y="124" text-anchor="middle" font-size="42" fill="#B2352A" font-family="Rakkas, serif">العميد</text>
+                  <path d="M 46,138 L 174,138" stroke="#B2352A" stroke-width="2.5"/>
+                  <text x="110" y="166" text-anchor="middle" font-size="17.5" font-weight="600" fill="#B2352A" font-family="'IBM Plex Sans Arabic'">التاريخ لأهل التاريخ</text>
+                </svg>
+              </div>
+              <p class="done-hello" id="doneHello">الرحلة بدأت.</p>
+              <p class="done-sub">الكورس اتفعّل ومفتوح قدامك — ابدأ أول محاضرة.</p>
+              <div class="receipt" id="receipt5"></div>
+              <div class="done-actions">
+                <a class="btn btn-primary" href="#">افتح أول محاضرة</a>
+                <a class="btn" href="index.html">ارجع للرئيسية</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>العميد</h4>
+        <p>أحمد زايد — مدرس التاريخ لأولى وتانية وتالتة ثانوي. المنصة أونلاين — لكل محافظات مصر.</p>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="#">كلّم العميد على واتساب</a></li>
+          <li><a href="#">قناة الواتساب</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>روابط</h4>
+        <ul>
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="courses.html">الكورسات</a></li>
+          <li><a href="about.html">عن العميد</a></li>
+          <li><a href="index.html#faq">أسئلة أهل التاريخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <nav class="socials" aria-label="حسابات التواصل">
+        <a href="#">يوتيوب</a><a href="#">فيسبوك</a><a href="#">تيك توك</a><a href="#">إنستجرام</a><a href="#">تليجرام</a>
+      </nav>
+      <div class="copy">© ٢٠٢٦ منصة العميد — التاريخ لأهل التاريخ</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const grades = [
+    { id:'g1', type:'عام', year:'أولى', name:'أولى ثانوي عام', p:{ m:80, t:250, y:650, s:20 } },
+    { id:'g2', type:'عام', year:'تانية', name:'تانية ثانوي عام', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'g3', type:'عام', year:'تالتة', name:'تالتة ثانوي عام', p:{ m:120, t:350, y:900, s:25 } },
+    { id:'a1', type:'أزهر', year:'أولى', name:'أولى ثانوي أزهر', p:{ m:80, t:250, y:650, s:20 } },
+    { id:'a2', type:'أزهر', year:'تانية', name:'تانية ثانوي أزهر', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'a3', type:'أزهر', year:'تالتة', name:'تالتة ثانوي أزهر', p:{ m:120, t:350, y:900, s:25 } },
+    { id:'b1', type:'بكالوريا', year:'أولى', name:'أولى بكالوريا', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'b2', type:'بكالوريا', year:'تانية', name:'تانية بكالوريا', p:{ m:120, t:350, y:900, s:25 } }
+  ];
+  const packs = [
+    { k:'m', title:'الاشتراك الشهري', desc:'شهر واحد — المنهج شهر بشهر + امتحانات ومتابعة', small:'في الشهر' },
+    { k:'t', title:'بالترم', desc:'الترم كامل — المنهج + مراجعة', small:'الترم' },
+    { k:'y', title:'بالسنة', desc:'السنة كاملة — المنهج كله + امتحانات ومتابعة', small:'السنة' },
+    { k:'s', title:'بالحصة', desc:'حصة واحدة — تجرب الطريقة قبل ما تكمل', small:'الحصة' }
+  ];
+  const AR_D = '٠١٢٣٤٥٦٧٨٩';
+  const ar = n => String(n).replace(/\d/g, d => AR_D[d]);
+  const nums = ['', '١', '٢', '٣', '٤', '٥'];
+
+  const state = { step:1, reach:1, name:'', type:'عام', year:'أولى', pack:null, pay:'فوري' };
+  const q = new URLSearchParams(location.search);
+  const gq = q.get('g'), pq = q.get('p');
+  if (gq) { const g = grades.find(x => x.id === gq); if (g) { state.type = g.type; state.year = g.year; } }
+  if (pq && packs.some(p => p.k === pq)) state.pack = pq;
+
+  const ticket = document.getElementById('ticket');
+  const steps = document.querySelectorAll('.step');
+  const stops = document.querySelectorAll('.stop');
+  const authErr = document.getElementById('authErr');
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  function yearsFor(type){
+    const ys = [];
+    grades.forEach(g => { if (g.type === type && !ys.includes(g.year)) ys.push(g.year); });
+    return ys;
+  }
+  function grade(){ return grades.find(g => g.type === state.type && g.year === state.year) || grades[0]; }
+  function pack(){ return packs.find(p => p.k === state.pack) || null; }
+
+  function renderRail(){
+    stops.forEach(b => {
+      const n = +b.dataset.go;
+      const st = n < state.step ? 'done' : n === state.step ? 'now' : 'next';
+      b.dataset.state = st;
+      b.disabled = n > state.reach;
+      if (n === state.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.querySelector('.stop-n').textContent = st === 'done' ? '✓' : nums[n];
+    });
+  }
+
+  function renderPick2(){
+    document.querySelectorAll('#jType .f-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === state.type)));
+    const ys = yearsFor(state.type);
+    if (!ys.includes(state.year)) state.year = ys[0];
+    document.getElementById('jYear').innerHTML = ys.map(y =>
+      '<button type="button" class="f-opt" data-year="' + y + '" aria-pressed="' + (state.year === y) + '">' + y + '</button>'
+    ).join('');
+  }
+
+  function renderPacks(){
+    const g = grade();
+    document.getElementById('gradeName').textContent = g.name;
+    document.getElementById('packGrid').innerHTML = packs.map(p =>
+      '<button type="button" class="pack" data-pack="' + p.k + '" aria-pressed="' + (state.pack === p.k) + '">' +
+        '<span class="p-title">' + p.title + '</span>' +
+        '<span class="p-desc">' + p.desc + '</span>' +
+        '<span class="p-price">' + ar(g.p[p.k]) + ' جنيه <small>' + p.small + '</small></span>' +
+        '<span class="p-mark">✓ مختارة</span>' +
+      '</button>'
+    ).join('');
+    document.getElementById('next3').disabled = !state.pack;
+  }
+
+  function receiptHTML(withPay){
+    const g = grade(), p = pack();
+    let h = '<div class="rc-row"><span>الصف</span><b>' + g.name + '</b></div>' +
+            '<div class="rc-row"><span>الباقة</span><b>' + p.title + ' — ' + p.desc.split(' — ')[0] + '</b></div>';
+    if (withPay) h += '<div class="rc-row"><span>الدفع</span><b>' + state.pay + '</b></div>';
+    h += '<div class="rc-row rc-total"><span>الإجمالي</span><b>' + ar(g.p[p.k]) + ' جنيه</b></div>';
+    return h;
+  }
+
+  function renderStep4(){
+    const g = grade(), p = pack();
+    document.getElementById('receipt4').innerHTML = receiptHTML(false);
+    document.getElementById('payBtn').textContent = 'ادفع ' + ar(g.p[p.k]) + ' جنيه';
+    document.querySelectorAll('#payOpts .f-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pay === state.pay)));
+  }
+
+  function renderDone(){
+    const g = grade(), p = pack();
+    const first = state.name ? state.name.trim().split(/\s+/)[0] : '';
+    document.getElementById('doneHello').textContent = first ? ('الرحلة بدأت يا ' + first + '.') : 'الرحلة بدأت.';
+    document.getElementById('receipt5').innerHTML = receiptHTML(true);
+  }
+
+  function go(n){
+    state.step = n;
+    if (n > state.reach) state.reach = n;
+    steps.forEach(s => { s.hidden = (+s.dataset.step !== n); });
+    if (n === 2) renderPick2();
+    if (n === 3) renderPacks();
+    if (n === 4) renderStep4();
+    if (n === 5) renderDone();
+    renderRail();
+    const h = document.querySelector('.step[data-step="' + n + '"] h2');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const r = ticket.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight) ticket.scrollIntoView({ behavior: smooth, block: 'start' });
+  }
+
+  /* المحطة ١: حساب جديد / دخول */
+  let mode = 'new';
+  const nameField = document.getElementById('nameField');
+  const pass2Field = document.getElementById('pass2Field');
+  document.querySelectorAll('.auth-switch .f-opt').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('.auth-switch .f-opt').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    nameField.hidden = mode === 'login';
+    pass2Field.hidden = mode === 'login';
+    document.getElementById('authBtn').textContent = mode === 'login' ? 'ادخل وكمّل' : 'اعمل حسابك وكمّل';
+    document.querySelectorAll('#authForm input').forEach(i => i.removeAttribute('aria-invalid'));
+    authErr.hidden = true;
+  }));
+
+  function toLatinDigits(s){ return s.replace(/[٠-٩]/g, d => String(AR_D.indexOf(d))); }
+  function toArabicDigits(s){ return s.replace(/[0-9]/g, d => AR_D[d]).replace(/[^٠-٩\s-]/g, ''); }
+
+  const fPhoneEl = document.getElementById('fPhone');
+  fPhoneEl.addEventListener('input', () => {
+    const v = toArabicDigits(fPhoneEl.value);
+    if (v !== fPhoneEl.value) fPhoneEl.value = v;
+  });
+
+  document.querySelectorAll('.pass-toggle').forEach(btn => btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.for);
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'إخفاء' : 'إظهار';
+    btn.setAttribute('aria-pressed', String(show));
+  }));
+
+  document.getElementById('authForm').addEventListener('submit', e => {
+    e.preventDefault();
+    document.querySelectorAll('#authForm input').forEach(i => i.removeAttribute('aria-invalid'));
+    const name = document.getElementById('fName').value.trim();
+    const phone = toLatinDigits(document.getElementById('fPhone').value).replace(/\D/g, '');
+    const pass = document.getElementById('fPass').value;
+    const pass2 = document.getElementById('fPass2').value;
+    const fail = (msg, el) => { authErr.textContent = msg; authErr.hidden = false; el.setAttribute('aria-invalid', 'true'); el.focus(); };
+    if (mode === 'new' && name.length < 2) return fail('اكتب اسمك — عشان نعرف نناديك.', document.getElementById('fName'));
+    if (phone.length < 10) return fail('رقم الموبايل شكله ناقص — اكتب ١١ رقم زي ٠١٠…', document.getElementById('fPhone'));
+    if (pass.length < 4) return fail('كلمة السر ٤ حروف على الأقل.', document.getElementById('fPass'));
+    if (mode === 'new' && pass2 !== pass) return fail('كلمتين السر مش زي بعض — اكتبهم زي بعض.', document.getElementById('fPass2'));
+    authErr.hidden = true;
+    state.name = mode === 'new' ? name : '';
+    go(2);
+  });
+
+  /* المحطة ٢: الصف */
+  document.getElementById('jType').addEventListener('click', e => {
+    const b = e.target.closest('.f-opt'); if (!b) return;
+    state.type = b.dataset.type;
+    const ys = yearsFor(state.type);
+    if (!ys.includes(state.year)) state.year = ys[0];
+    renderPick2();
+  });
+  document.getElementById('jYear').addEventListener('click', e => {
+    const b = e.target.closest('.f-opt'); if (!b) return;
+    state.year = b.dataset.year;
+    renderPick2();
+  });
+  document.getElementById('next2').addEventListener('click', () => go(3));
+
+  /* المحطة ٣: الكورس */
+  document.getElementById('packGrid').addEventListener('click', e => {
+    const b = e.target.closest('.pack'); if (!b) return;
+    state.pack = b.dataset.pack;
+    renderPacks();
+  });
+  document.getElementById('next3').addEventListener('click', () => { if (state.pack) go(4); });
+
+  /* المحطة ٤: الدفع */
+  document.getElementById('payOpts').addEventListener('click', e => {
+    const b = e.target.closest('.f-opt'); if (!b) return;
+    state.pay = b.dataset.pay;
+    document.querySelectorAll('#payOpts .f-opt').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  document.getElementById('payBtn').addEventListener('click', () => go(5));
+
+  /* التذكرة: الرجوع لمحطة اتفتحت */
+  stops.forEach(b => b.addEventListener('click', () => {
+    const n = +b.dataset.go;
+    if (n <= state.reach) go(n);
+  }));
+
+  renderRail();
+</script>
+
+</body>
+</html>

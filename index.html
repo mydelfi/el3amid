@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة العميد — التاريخ لأهل التاريخ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F0F1E8;
+    --paper-2:#E4E7D9;
+    --ink:#22231F;
+    --ink-2:#3E3F37;
+    --muted:#6E6F62;
+    --red:#B2352A;
+    --green:#28453A;
+    --hair:#C2C4B1;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; overflow-x:clip; }
+  body{ overflow-x:clip; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    font-family:'IBM Plex Sans Arabic', Tahoma, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.8;
+    background-image:
+      linear-gradient(to right, rgba(40,69,58,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(40,69,58,.045) 1px, transparent 1px);
+    background-size:96px 96px;
+  }
+  .wrap{ max-width:1200px; margin-inline:auto; padding-inline:28px; }
+  h1,h2,.display{ font-family:'Rakkas', 'IBM Plex Sans Arabic', serif; font-weight:400; line-height:1.1; }
+
+  /* ===== الهيدر ===== */
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .site-header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:12px; }
+  .brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+  .brand-mark{
+    width:46px; height:46px; border-radius:50%;
+    border:2.5px solid var(--red); color:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas', serif; font-size:19px; transform:rotate(-7deg);
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--red);
+  }
+  .brand-name{ font-family:'Rakkas', serif; font-size:27px; line-height:1; }
+  .brand-sub{ display:block; font-size:11.5px; color:var(--muted); line-height:1.5; }
+  .site-nav{ display:flex; gap:26px; }
+  .site-nav a{ color:var(--ink); text-decoration:none; font-size:15.5px; font-weight:500; }
+  .site-nav a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+
+  .btn{
+    display:inline-block; font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size:16.5px; font-weight:600; text-decoration:none; line-height:1.4;
+    padding:11px 28px 13px; border:2px solid var(--ink); border-radius:3px;
+    color:var(--ink); background:var(--paper); cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary{ background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+  .btn-primary:hover{ box-shadow:2px 2px 0 var(--red); }
+  .btn-small{ font-size:15px; padding:7px 20px 9px; box-shadow:3px 3px 0 var(--ink); }
+  a:focus-visible, button:focus-visible{ outline:3px solid var(--red); outline-offset:3px; }
+
+  /* ===== البطل ===== */
+  .hero{ padding-block:52px 40px; }
+  .hero .wrap{ display:grid; grid-template-columns:1.04fr .96fr; gap:44px; align-items:center; }
+  .hero-kicker{ font-size:15px; font-weight:500; color:var(--muted); margin-bottom:10px; }
+  .hero-kicker b{ color:var(--red); font-weight:700; }
+  .hero h1{ font-size:clamp(56px, 7.2vw, 102px); letter-spacing:-.5px; margin-bottom:18px; }
+  .hero p.lede{ font-size:19px; line-height:1.95; color:var(--ink-2); max-width:44ch; margin-bottom:28px; }
+  .hero-cta{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+
+  .map-panel{
+    position:relative; border:2px solid var(--ink); border-radius:6px;
+    background:var(--paper-2);
+    background-image:
+      linear-gradient(to right, rgba(40,69,58,.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(40,69,58,.09) 1px, transparent 1px);
+    background-size:55px 55px;
+    box-shadow:8px 8px 0 var(--ink);
+    padding:18px 18px 10px;
+    margin-bottom:26px;
+  }
+  .map-cap{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding:0 4px 8px; }
+  .map-svg{ display:block; width:100%; height:auto; }
+  .station-line{
+    border-top:1px solid var(--hair); margin-top:6px; padding:9px 4px 4px;
+    font-size:14.5px; line-height:1.7; color:var(--ink-2); min-height:2.6em;
+  }
+  .station-line b{ color:var(--red); font-weight:700; }
+
+  .pin-g{ cursor:pointer; outline:none; }
+  .pin-ring{ fill:none; stroke:var(--red); stroke-width:1.6; opacity:0; transition:opacity .15s ease; }
+  .pin-g.selected .pin-ring, .pin-g:focus-visible .pin-ring{ opacity:1; }
+  .pin-g:focus-visible .pin{ stroke:var(--ink); }
+
+  .land{ fill:var(--paper); stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
+  .nile{ fill:none; stroke:var(--green); stroke-width:3; stroke-linecap:round; }
+  .route{ fill:none; stroke:var(--green); stroke-width:2.6; stroke-dasharray:2 8; stroke-linecap:round;
+          stroke-dasharray:560; stroke-dashoffset:0; }
+  .pin{ fill:var(--red); stroke:var(--paper); stroke-width:2; }
+  .pin-label{ font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13.5px; font-weight:600; fill:var(--ink); }
+  .map-water{ font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13px; fill:var(--green); opacity:.65; }
+  .map-sand{ font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13.5px; fill:var(--muted); opacity:.55; }
+
+  .stamp{
+    position:absolute; width:158px; height:158px; left:-24px; bottom:-30px;
+    filter:drop-shadow(0 1px 0 rgba(0,0,0,.08));
+    transform:rotate(-11deg);
+  }
+  .stamp svg{ width:100%; height:100%; display:block; }
+
+  /* حركة الدخول: مسار يُرسم ← دبابيس ← الختم ينزل (مرة واحدة) */
+  @keyframes pin-in{ from{ opacity:0; transform:scale(0); } to{ opacity:1; transform:scale(1); } }
+  .pin{ transform-box:fill-box; transform-origin:center; }
+  .pin-label{ opacity:0; animation:lbl-in .3s ease-out both; }
+  @keyframes lbl-in{ to{ opacity:1; } }
+  .hero .pin-g:nth-of-type(1) .pin{ animation:pin-in .32s cubic-bezier(.3,1.4,.5,1) .55s both; }
+  .hero .pin-g:nth-of-type(1) .pin-label{ animation-delay:.62s; }
+  .hero .pin-g:nth-of-type(2) .pin{ animation:pin-in .32s cubic-bezier(.3,1.4,.5,1) .85s both; }
+  .hero .pin-g:nth-of-type(2) .pin-label{ animation-delay:.92s; }
+  .hero .pin-g:nth-of-type(3) .pin{ animation:pin-in .32s cubic-bezier(.3,1.4,.5,1) 1.12s both; }
+  .hero .pin-g:nth-of-type(3) .pin-label{ animation-delay:1.19s; }
+  .hero .pin-g:nth-of-type(4) .pin{ animation:pin-in .32s cubic-bezier(.3,1.4,.5,1) 1.36s both; }
+  .hero .pin-g:nth-of-type(4) .pin-label{ animation-delay:1.43s; }
+  .hero .pin-g:nth-of-type(5) .pin{ animation:pin-in .32s cubic-bezier(.3,1.4,.5,1) 1.58s both; }
+  .hero .pin-g:nth-of-type(5) .pin-label{ animation-delay:1.65s; }
+  @keyframes stamp-hit{
+    0%{ opacity:0; transform:rotate(-22deg) scale(1.7); }
+    60%{ opacity:1; transform:rotate(-9.5deg) scale(.95); }
+    80%{ transform:rotate(-11.5deg) scale(1.03); }
+    100%{ opacity:.95; transform:rotate(-11deg) scale(1); }
+  }
+  .stamp{ opacity:0; animation:stamp-hit .5s cubic-bezier(.2,.75,.3,1) 1.95s both; }
+  @media (prefers-reduced-motion: reduce){
+    .pin, .pin-label, .stamp, .route{ animation:none !important; opacity:1 !important; }
+    .stamp{ opacity:.95 !important; }
+  }
+
+  /* ===== شريط العدد ===== */
+  .issue-strip{ background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:500; }
+  .issue-strip .wrap{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:5px; }
+  .issue-strip .mid{ color:var(--paper); opacity:.75; }
+
+  /* ===== في العدد ===== */
+  .index-strip{ border-block:2px solid var(--ink); background:var(--paper); }
+  .index-strip .wrap{ display:flex; align-items:center; gap:26px; padding-block:10px; flex-wrap:wrap; }
+  .index-title{ font-family:'Rakkas', serif; font-size:22px; color:var(--red); line-height:1; }
+  .index-strip a{ color:var(--ink); text-decoration:none; font-size:15.5px; font-weight:600; }
+  .index-strip a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+
+  /* ===== عناوين الأقسام ===== */
+  section{ padding-block:54px 26px; scroll-margin-top:86px; }
+  .map-panel{ scroll-margin-top:96px; }
+  .sec-head{ display:flex; align-items:baseline; gap:22px; flex-wrap:wrap; margin-bottom:12px; }
+  .sec-head h2{ font-size:clamp(38px, 4.4vw, 54px); }
+  .sec-sub{ color:var(--muted); font-size:16.5px; }
+  .sec-all{ margin-inline-start:auto; align-self:center; }
+  .rule{ border:0; border-top:2.5px solid var(--ink); height:0; margin-bottom:26px; position:relative; }
+  .rule::after{ content:""; position:absolute; top:3px; right:0; left:0; border-top:1px solid var(--ink); }
+
+  /* ===== فقرة عن العميد ===== */
+  .teacher-sec{ padding-block:28px 0; }
+  .teacher-note{
+    border:2px solid var(--ink); border-right:8px solid var(--red);
+    border-radius:3px; background:var(--paper-2);
+    padding:14px 20px; display:flex; align-items:center; justify-content:space-between;
+    gap:10px 24px; flex-wrap:wrap;
+  }
+  .teacher-note p{ font-size:17px; font-weight:500; line-height:1.85; }
+  .teacher-note p b{ font-weight:700; }
+  .teacher-link{
+    font-size:15.5px; font-weight:700; color:var(--red); text-decoration:none;
+    white-space:nowrap; border-bottom:2px solid var(--red); padding-bottom:2px;
+  }
+  .teacher-link:hover{ color:var(--ink); border-color:var(--ink); }
+
+  /* ===== كورساتي ===== */
+  .courses-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .courses-grid.five{ grid-template-columns:repeat(5,1fr); gap:16px; }
+  .courses-grid.five .course .price{ font-size:23px; }
+  .courses-grid.five .course .price small{ display:block; margin-top:2px; }
+  .course{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    padding:18px 18px 20px; display:flex; flex-direction:column; gap:8px;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  .course h3{ font-family:'Rakkas', serif; font-weight:400; font-size:23px; line-height:1.4; }
+  .course .desc{ color:var(--muted); font-size:14.5px; line-height:1.65; }
+  .course .price{ margin-top:auto; padding-top:8px; font-size:27px; font-weight:700; line-height:1.3; }
+  .course .price small{ font-size:14px; font-weight:500; color:var(--muted); }
+  .course .btn{ align-self:flex-start; margin-top:8px; }
+
+  /* ===== أسئلة أهل التاريخ ===== */
+  .faq-grid{ display:grid; grid-template-columns:1fr 1fr; column-gap:44px; }
+  .qa{ border-top:1px solid var(--hair); padding:16px 0 10px; }
+  .qa h3{ font-family:'Rakkas', serif; font-weight:400; font-size:24px; margin-bottom:4px; }
+  .qa p{ font-size:15.5px; color:var(--ink-2); max-width:52ch; }
+
+  /* ===== جوه المنصة ===== */
+  .inside-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:26px; }
+  .inside-col{ border-top:2px solid var(--ink); padding-top:12px; }
+  .inside-col h3{ font-family:'Rakkas', serif; font-weight:400; font-size:25px; margin-bottom:6px; }
+  .inside-col p{ font-size:15.5px; line-height:1.8; color:var(--ink-2); }
+
+  /* ===== الشريط الغامق ===== */
+  .cta-band{
+    background:var(--ink); color:var(--paper); border-radius:6px;
+    padding:58px 26px 60px; text-align:center; margin-bottom:8px;
+    background-image:
+      linear-gradient(to right, rgba(240,241,232,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(240,241,232,.045) 1px, transparent 1px);
+    background-size:72px 72px;
+  }
+  .cta-band h2{ font-size:clamp(34px, 4.6vw, 56px); margin-bottom:26px; }
+  .cta-band .btn{ background:var(--paper); color:var(--ink); border-color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+
+  /* ===== الفوتر ===== */
+  .site-footer{ border-top:2px solid var(--ink); margin-top:56px; padding-block:36px 26px; background:var(--paper-2); }
+  .footer-grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:30px; margin-bottom:28px; }
+  .footer-grid h4{ font-family:'Rakkas', serif; font-weight:400; font-size:22px; margin-bottom:8px; }
+  .footer-grid p, .footer-grid a{ font-size:15.5px; color:var(--ink-2); }
+  .footer-grid ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .footer-grid a{ text-decoration:none; }
+  .footer-grid a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .footer-bottom{
+    border-top:1px solid var(--hair); padding-top:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .socials{ display:flex; gap:18px; flex-wrap:wrap; }
+  .socials a{ font-size:14.5px; font-weight:500; color:var(--ink-2); text-decoration:none; }
+  .socials a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .copy{ font-size:13.5px; color:var(--muted); }
+
+  /* ===== الموبايل ===== */
+  @media (max-width: 920px){
+    .site-nav{ display:none; }
+    .hero .wrap{ grid-template-columns:1fr; gap:34px; }
+    .hero{ padding-top:34px; }
+    .map-panel{ margin-bottom:34px; }
+    .courses-grid{ grid-template-columns:repeat(2,1fr); }
+    .courses-grid.five{ grid-template-columns:repeat(2,1fr); gap:16px; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+    .index-strip .wrap{ gap:16px; }
+    .inside-grid{ grid-template-columns:1fr 1fr; gap:22px 26px; }
+  }
+  @media (max-width: 640px){
+    .issue-strip .mid{ display:none; }
+    .faq-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding-inline:18px; }
+    .brand-sub{ display:none; }
+    .courses-grid{ grid-template-columns:1fr; }
+    .courses-grid.five{ grid-template-columns:1fr; }
+    .stamp{ width:112px; height:112px; left:6px; bottom:-26px; }
+    .footer-grid{ grid-template-columns:1fr; gap:22px; }
+    .hero h1{ letter-spacing:0; }
+    .inside-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="issue-strip">
+  <div class="wrap">
+    <span>العدد الأول — السنة الدراسية ٢٠٢٦ / ٢٠٢٧</span>
+    <span class="mid">التاريخ لأهل التاريخ</span>
+    <span>أونلاين — لكل محافظات مصر</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <span class="brand-mark">العميد</span>
+      <span>
+        <span class="brand-name">العميد</span>
+        <span class="brand-sub">أحمد زايد — مدرس التاريخ</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="courses.html">الكورسات</a>
+      <a href="about.html">عن العميد</a>
+      <a href="#faq">الأسئلة</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="journey.html">ادخل الرحلة</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="hero-kicker"><b>التاريخ</b> لأولى وتانية وتالتة ثانوي — مع أحمد زايد «العميد»</div>
+        <h1>التاريخ لأهل التاريخ</h1>
+        <p class="lede">التاريخ مش حفظ وتواريخ — دي حكاية هتفهمها وتفتكرها. مع العميد، من أول محطة في الطريق لآخر يوم في الامتحان — أونلاين، من أي مكان في مصر.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="journey.html">ابدأ الرحلة</a>
+          <a class="btn" href="#courses">شوف كورساتك</a>
+        </div>
+      </div>
+
+      <div class="map-panel" id="map">
+        <div class="map-cap"><span>خريطة الرحلة — ٥ محطات</span><span>٣١° ش — ٢٤° ش</span></div>
+        <svg class="map-svg" viewBox="0 0 440 400" role="img" aria-label="خريطة مصر عليها خط الرحلة من الإسكندرية لأسوان">
+          <!-- الأرض -->
+          <path class="land" d="M 62,118 C 92,104 128,96 165,94 C 190,82 215,74 238,78 C 252,82 256,94 266,92 C 278,88 290,92 296,98 L 346,134 L 322,186 L 288,150 C 298,196 326,240 344,286 C 356,316 364,344 360,368 L 96,370 L 84,128 Z"/>
+          <!-- النيل -->
+          <path class="nile" d="M 282,364 C 272,338 274,314 260,294 C 246,270 236,242 234,214 C 232,186 230,156 240,134"/>
+          <path class="nile" d="M 240,134 C 228,122 212,110 204,100"/>
+          <path class="nile" d="M 240,134 C 250,116 256,102 258,88"/>
+          <!-- أسماء -->
+          <text class="map-water" x="128" y="76">البحر المتوسط</text>
+          <text class="map-water" x="352" y="238" transform="rotate(64 352 238)">البحر الأحمر</text>
+          <text class="map-sand" x="118" y="252" text-anchor="middle">الصحراء الغربية</text>
+          <text class="map-sand" x="318" y="152" text-anchor="middle">سيناء</text>
+          <!-- المسار -->
+          <polyline class="route" points="204,100 240,134 236,188 234,220 270,314"/>
+          <!-- الدبابيس -->
+          <g class="pin-g" data-station="1" tabindex="0" role="button" aria-label="محطة الإسكندرية">
+            <circle class="pin-ring" cx="204" cy="100" r="12"/>
+            <circle class="pin" cx="204" cy="100" r="6.5"/>
+            <text class="pin-label" x="192" y="101" text-anchor="end">الإسكندرية</text>
+          </g>
+          <g class="pin-g" data-station="2" tabindex="0" role="button" aria-label="محطة القاهرة">
+            <circle class="pin-ring" cx="240" cy="134" r="12"/>
+            <circle class="pin" cx="240" cy="134" r="6.5"/>
+            <text class="pin-label" x="228" y="137" text-anchor="end">القاهرة</text>
+          </g>
+          <g class="pin-g" data-station="3" tabindex="0" role="button" aria-label="محطة المنيا">
+            <circle class="pin-ring" cx="236" cy="188" r="12"/>
+            <circle class="pin" cx="236" cy="188" r="6.5"/>
+            <text class="pin-label" x="224" y="191" text-anchor="end">المنيا</text>
+          </g>
+          <g class="pin-g" data-station="4" tabindex="0" role="button" aria-label="محطة أسيوط">
+            <circle class="pin-ring" cx="234" cy="220" r="12"/>
+            <circle class="pin" cx="234" cy="220" r="6.5"/>
+            <text class="pin-label" x="222" y="224" text-anchor="end">أسيوط</text>
+          </g>
+          <g class="pin-g" data-station="5" tabindex="0" role="button" aria-label="محطة أسوان">
+            <circle class="pin-ring" cx="270" cy="314" r="12"/>
+            <circle class="pin" cx="270" cy="314" r="6.5"/>
+            <text class="pin-label" x="258" y="318" text-anchor="end">أسوان</text>
+          </g>
+          <!-- بوصلة -->
+          <g transform="translate(42,46)">
+            <polygon points="0,-16 5,0 0,16 -5,0" fill="none" stroke="#22231F" stroke-width="2"/>
+            <polygon points="0,-16 5,0 -5,0" fill="#B2352A"/>
+            <text x="0" y="-24" text-anchor="middle" font-size="14" font-weight="700" fill="#22231F" font-family="'IBM Plex Sans Arabic'">ش</text>
+          </g>
+          <!-- مقياس الرسم -->
+          <g transform="translate(300,388)">
+            <path d="M 0,0 L 110,0" stroke="#22231F" stroke-width="2"/>
+            <path d="M 0,-5 L 0,5 M 55,-4 L 55,4 M 110,-5 L 110,5" stroke="#22231F" stroke-width="2"/>
+            <text x="55" y="-9" text-anchor="middle" font-size="12" fill="#6E6F62" font-family="'IBM Plex Sans Arabic'">٢٠٠ كم</text>
+          </g>
+        </svg>
+        <div class="station-line" id="stationLine" aria-live="polite">دوس على أي دبوس على الخريطة — ٥ محطات من الإسكندرية لأسوان.</div>
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="104" fill="none" stroke="#B2352A" stroke-width="7"/>
+            <circle cx="110" cy="110" r="92" fill="none" stroke="#B2352A" stroke-width="2.5"/>
+            <path id="arcTop" d="M 28,110 A 82,82 0 0 1 192,110" fill="none"/>
+            <text font-size="25" font-weight="700" fill="#B2352A" font-family="Rakkas, serif">
+              <textPath href="#arcTop" startOffset="50%" text-anchor="middle">التاريخ لأهل التاريخ</textPath>
+            </text>
+            <text x="110" y="124" text-anchor="middle" font-size="42" fill="#B2352A" font-family="Rakkas, serif">العميد</text>
+            <path d="M 46,138 L 174,138" stroke="#B2352A" stroke-width="2.5"/>
+            <text x="110" y="166" text-anchor="middle" font-size="17.5" font-weight="600" fill="#B2352A" font-family="'IBM Plex Sans Arabic'">أحمد زايد — التاريخ</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="index-strip" aria-label="في هذا العدد">
+    <div class="wrap">
+      <span class="index-title">في العدد</span>
+      <a href="#teacher">عن العميد</a>
+      <a href="#inside">جوه المنصة</a>
+      <a href="#courses">كورساتي</a>
+      <a href="#faq">أسئلة أهل التاريخ</a>
+    </div>
+  </nav>
+
+  <section id="teacher" class="teacher-sec">
+    <div class="wrap">
+      <div class="teacher-note">
+        <p><b>دكتور أحمد زايد</b> — معلم مادة التاريخ الوطني للمرحلة الثانوية، خبرة أكتر من ١٠ سنين في مجال التدريس.</p>
+        <a class="teacher-link" href="about.html">اعرف أكتر عن العميد</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="inside">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>جوه المنصة</h2>
+        <span class="sec-sub">مش فيديوهات وخلاص — دي الحاجات اللي هتلاقيها لما تدخل.</span>
+      </div>
+      <hr class="rule">
+      <div class="inside-grid">
+        <div class="inside-col">
+          <h3>لوحة الشرف</h3>
+          <p>أحسن الطلبة في كل صف بيطلعوا عليها — والاسم مش بييجي غير بالشغل.</p>
+        </div>
+        <div class="inside-col">
+          <h3>اختبارات</h3>
+          <p>بعد كل محاضرة امتحان قصير، بيتصحح لوحده ويوريك غلطك فين.</p>
+        </div>
+        <div class="inside-col">
+          <h3>منتدى أهل التاريخ</h3>
+          <p>اسأل، جاوب، واتناقش مع زمايلك في نفس الصف.</p>
+        </div>
+        <div class="inside-col">
+          <h3>تطبيق الموبايل</h3>
+          <p>المحاضرات في جيبك — افتح وشوف في أي وقت ومكان.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="courses">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>كورساتي</h2>
+        <a class="btn btn-small sec-all" href="courses.html">عرض الكل</a>
+      </div>
+      <hr class="rule">
+      <div class="courses-grid five">
+        <article class="course">
+          <h3>أولى ثانوي عام</h3>
+          <p class="desc">المنهج كله + امتحانات ومتابعة</p>
+          <div class="price">من ٨٠ جنيه <small>في الشهر</small></div>
+          <a class="btn btn-primary btn-small" href="journey.html?g=g1&amp;p=m">اشترك</a>
+        </article>
+        <article class="course">
+          <h3>أولى بكالوريا</h3>
+          <p class="desc">منهج البكالوريا كله + امتحانات ومتابعة</p>
+          <div class="price">من ١٠٠ جنيه <small>في الشهر</small></div>
+          <a class="btn btn-primary btn-small" href="journey.html?g=b1&amp;p=m">اشترك</a>
+        </article>
+        <article class="course">
+          <h3>تانية ثانوي عام</h3>
+          <p class="desc">المنهج كله + امتحانات ومتابعة</p>
+          <div class="price">من ١٠٠ جنيه <small>في الشهر</small></div>
+          <a class="btn btn-primary btn-small" href="journey.html?g=g2&amp;p=m">اشترك</a>
+        </article>
+        <article class="course">
+          <h3>تانية بكالوريا</h3>
+          <p class="desc">منهج البكالوريا كله + امتحانات ومتابعة</p>
+          <div class="price">من ١٢٠ جنيه <small>في الشهر</small></div>
+          <a class="btn btn-primary btn-small" href="journey.html?g=b2&amp;p=m">اشترك</a>
+        </article>
+        <article class="course">
+          <h3>تالتة ثانوي عام</h3>
+          <p class="desc">المنهج كله + امتحانات ومتابعة</p>
+          <div class="price">من ١٢٠ جنيه <small>في الشهر</small></div>
+          <a class="btn btn-primary btn-small" href="journey.html?g=g3&amp;p=m">اشترك</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>أسئلة أهل التاريخ</h2>
+        <span class="sec-sub">اللي بيسأل قبل ما يبدأ.</span>
+      </div>
+      <hr class="rule">
+      <div class="faq-grid">
+        <div class="qa">
+          <h3>أبدأ إزاي؟</h3>
+          <p>اختار صفك وكورسك من فوق — أو كلّم العميد على واتساب وإحنا نوجّهك.</p>
+        </div>
+        <div class="qa">
+          <h3>الأسعار ظاهرة؟</h3>
+          <p>آه — الأسعار كلها قدامك على الموقع من غير ما تسجل.</p>
+        </div>
+        <div class="qa">
+          <h3>بشوف المحاضرات إزاي؟</h3>
+          <p>كلها أونلاين على المنصة — تفتحها من الموبايل أو اللابتوب وقت ما تحب.</p>
+        </div>
+        <div class="qa">
+          <h3>أجرب الأول؟</h3>
+          <p>آه — فيه اشتراك بالحصة: حصة واحدة وتشوف الطريقة قبل ما تكمل.</p>
+        </div>
+        <div class="qa">
+          <h3>الكود بيوصل امتى؟</h3>
+          <p>فورًا بعد ما تدفع — بتفتح المحاضرات على طول من غير ما تستنى حد.</p>
+        </div>
+        <div class="qa">
+          <h3>المنهج كله موجود؟</h3>
+          <p>آه — كل كورس ماشي على المنهج درس درس، وبعد كل محاضرة امتحان قصير.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>التاريخ لأهل التاريخ… تعالا تبقى منهم.</h2>
+        <a class="btn" href="journey.html">ابدأ الرحلة</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>العميد</h4>
+        <p>أحمد زايد — مدرس التاريخ لأولى وتانية وتالتة ثانوي. المنصة أونلاين — لكل محافظات مصر.</p>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="#">كلّم العميد على واتساب</a></li>
+          <li><a href="#">قناة الواتساب</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>روابط</h4>
+        <ul>
+          <li><a href="#courses">الكورسات</a></li>
+          <li><a href="journey.html">ادخل الرحلة</a></li>
+          <li><a href="#faq">أسئلة أهل التاريخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <nav class="socials" aria-label="حسابات التواصل">
+        <a href="#">يوتيوب</a><a href="#">فيسبوك</a><a href="#">تيك توك</a><a href="#">إنستجرام</a><a href="#">تليجرام</a>
+      </nav>
+      <div class="copy">© ٢٠٢٦ منصة العميد — التاريخ لأهل التاريخ</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const stations = {
+    1: '<b>الإسكندرية — أول محطة:</b> اعمل حسابك وادخل، وأول خطوة في الرحلة خلصت.',
+    2: '<b>القاهرة — تاني محطة:</b> اختار صفك: أولى، تانية، ولا تالتة ثانوي.',
+    3: '<b>المنيا — تالت محطة:</b> اختار كورسك المناسب لصفك.',
+    4: '<b>أسيوط — رابع محطة:</b> ادفع، والكود يوصلك فورًا — من غير ما تستنى حد.',
+    5: '<b>أسوان — آخر المحطات:</b> ابدأ رحلتك — أول محاضرة مفتوحة قدامك.'
+  };
+  const stationLine = document.getElementById('stationLine');
+  const pins = document.querySelectorAll('.pin-g');
+  function pickStation(pin, html){
+    pins.forEach(p => p.classList.remove('selected'));
+    pin.classList.add('selected');
+    stationLine.innerHTML = html || stations[pin.dataset.station];
+  }
+  pins.forEach(pin => {
+    pin.addEventListener('click', () => pickStation(pin));
+    pin.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickStation(pin); }
+    });
+  });
+</script>
+</body>
+</html>

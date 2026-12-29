@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عن العميد — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F0F1E8;
+    --paper-2:#E4E7D9;
+    --ink:#22231F;
+    --ink-2:#3E3F37;
+    --muted:#6E6F62;
+    --red:#B2352A;
+    --green:#28453A;
+    --hair:#C2C4B1;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; overflow-x:clip; }
+  body{ overflow-x:clip; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    font-family:'IBM Plex Sans Arabic', Tahoma, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.8;
+    background-image:
+      linear-gradient(to right, rgba(40,69,58,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(40,69,58,.045) 1px, transparent 1px);
+    background-size:96px 96px;
+  }
+  .wrap{ max-width:1200px; margin-inline:auto; padding-inline:28px; }
+  h1,h2,.display{ font-family:'Rakkas', 'IBM Plex Sans Arabic', serif; font-weight:400; line-height:1.1; }
+
+  /* ===== شريط العدد + الهيدر ===== */
+  .issue-strip{ background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:500; }
+  .issue-strip .wrap{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:5px; }
+  .issue-strip .mid{ color:var(--paper); opacity:.75; }
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .site-header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:12px; }
+  .brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+  .brand-mark{
+    width:46px; height:46px; border-radius:50%;
+    border:2.5px solid var(--red); color:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas', serif; font-size:19px; transform:rotate(-7deg);
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--red);
+  }
+  .brand-name{ font-family:'Rakkas', serif; font-size:27px; line-height:1; }
+  .brand-sub{ display:block; font-size:11.5px; color:var(--muted); line-height:1.5; }
+  .site-nav{ display:flex; gap:26px; }
+  .site-nav a{ color:var(--ink); text-decoration:none; font-size:15.5px; font-weight:500; }
+  .site-nav a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+  .site-nav a[aria-current="page"]{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+
+  .btn{
+    display:inline-block; font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size:16.5px; font-weight:600; text-decoration:none; line-height:1.4;
+    padding:11px 28px 13px; border:2px solid var(--ink); border-radius:3px;
+    color:var(--ink); background:var(--paper); cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary{ background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+  .btn-primary:hover{ box-shadow:2px 2px 0 var(--red); }
+  .btn-small{ font-size:15px; padding:7px 20px 9px; box-shadow:3px 3px 0 var(--ink); }
+  a:focus-visible, button:focus-visible{ outline:3px solid var(--red); outline-offset:3px; }
+
+  /* ===== عنوان الصفحة ===== */
+  .page-head{ padding-block:48px 20px; }
+  .page-head h1{ font-size:clamp(56px, 7vw, 96px); letter-spacing:-.5px; margin-bottom:10px; }
+  .page-head p{ font-size:19px; color:var(--ink-2); max-width:52ch; }
+
+  .rule{ border:0; border-top:2.5px solid var(--ink); height:0; margin-bottom:26px; position:relative; }
+  .rule::after{ content:""; position:absolute; top:3px; right:0; left:0; border-top:1px solid var(--ink); }
+  section{ padding-block:34px 26px; scroll-margin-top:86px; }
+  .sec-head{ display:flex; align-items:baseline; gap:22px; flex-wrap:wrap; margin-bottom:12px; }
+  .sec-head h2{ font-size:clamp(38px, 4.4vw, 54px); }
+  .sec-sub{ color:var(--muted); font-size:16.5px; }
+
+  /* ===== حكاية العميد ===== */
+  .bio-grid{ display:grid; grid-template-columns:1.12fr .88fr; gap:44px; align-items:start; }
+  .bio-copy p{ font-size:17px; line-height:2; color:var(--ink-2); margin-bottom:16px; max-width:58ch; }
+  .bio-copy .dropcap{
+    float:right; font-family:'Rakkas', serif; font-size:76px; line-height:.82;
+    color:var(--red); margin:8px 0 0 10px;
+  }
+  .bio-copy .btn{ margin-top:6px; }
+  .bio-side{ display:flex; flex-direction:column; gap:20px; }
+  .bio-photo{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    padding:10px 10px 14px; box-shadow:5px 5px 0 var(--ink);
+  }
+  .bio-photo .file-photo{ aspect-ratio:4/4.4; }
+  .bio-photo figcaption{ padding:12px 4px 0; font-size:16px; font-weight:600; }
+  .file-photo{
+    border:1.5px dashed var(--muted); border-radius:3px;
+    background:var(--paper-2) center/cover no-repeat;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    color:var(--muted); font-size:14px; padding:10px;
+  }
+  .id-card{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper-2);
+    padding:16px 18px 14px;
+  }
+  .id-card h3{ font-family:'Rakkas', serif; font-weight:400; font-size:24px; margin-bottom:8px; }
+  .id-card dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-items:baseline; }
+  .id-card dt{ font-size:13.5px; color:var(--muted); }
+  .id-card dd{ font-size:15.5px; font-weight:600; }
+
+  /* ===== من الأرشيف ===== */
+  .files-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+  .file-card{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    padding:10px 10px 14px; box-shadow:5px 5px 0 var(--ink);
+  }
+  .file-card .file-photo{ aspect-ratio:4/3.1; }
+  .file-card figcaption{ padding:12px 4px 0; font-size:16.5px; font-weight:600; line-height:1.6; }
+
+  /* ===== الشريط الغامق ===== */
+  .cta-band{
+    background:var(--ink); color:var(--paper); border-radius:6px;
+    padding:58px 26px 60px; text-align:center; margin-bottom:8px;
+    background-image:
+      linear-gradient(to right, rgba(240,241,232,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(240,241,232,.045) 1px, transparent 1px);
+    background-size:72px 72px;
+  }
+  .cta-band h2{ font-size:clamp(34px, 4.6vw, 56px); margin-bottom:26px; }
+  .cta-band .btn{ background:var(--paper); color:var(--ink); border-color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+
+  /* ===== الفوتر ===== */
+  .site-footer{ border-top:2px solid var(--ink); margin-top:56px; padding-block:36px 26px; background:var(--paper-2); }
+  .footer-grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:30px; margin-bottom:28px; }
+  .footer-grid h4{ font-family:'Rakkas', serif; font-weight:400; font-size:22px; margin-bottom:8px; }
+  .footer-grid p, .footer-grid a{ font-size:15.5px; color:var(--ink-2); }
+  .footer-grid ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .footer-grid a{ text-decoration:none; }
+  .footer-grid a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .footer-bottom{
+    border-top:1px solid var(--hair); padding-top:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .socials{ display:flex; gap:18px; flex-wrap:wrap; }
+  .socials a{ font-size:14.5px; font-weight:500; color:var(--ink-2); text-decoration:none; }
+  .socials a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .copy{ font-size:13.5px; color:var(--muted); }
+
+  /* ===== الموبايل ===== */
+  @media (max-width: 920px){
+    .site-nav{ display:none; }
+    .files-grid{ grid-template-columns:repeat(2,1fr); }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+    .bio-grid{ grid-template-columns:1fr; gap:28px; }
+    .bio-side{ display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+  }
+  @media (max-width: 640px){
+    .issue-strip .mid{ display:none; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding-inline:18px; }
+    .brand-sub{ display:none; }
+    .files-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr; gap:22px; }
+    .bio-side{ grid-template-columns:1fr; }
+    .bio-copy .dropcap{ font-size:60px; }
+    .page-head{ padding-top:34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="issue-strip">
+  <div class="wrap">
+    <span>العدد الأول — السنة الدراسية ٢٠٢٦ / ٢٠٢٧</span>
+    <span class="mid">التاريخ لأهل التاريخ</span>
+    <span>أونلاين — لكل محافظات مصر</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">العميد</span>
+      <span>
+        <span class="brand-name">العميد</span>
+        <span class="brand-sub">أحمد زايد — مدرس التاريخ</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="index.html">الرئيسية</a>
+      <a href="courses.html">الكورسات</a>
+      <a href="about.html" aria-current="page">عن العميد</a>
+      <a href="index.html#faq">الأسئلة</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="journey.html">ادخل الرحلة</a>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>عن العميد</h1>
+      <p>أحمد زايد — اللي كل الناس بتناديه «العميد».</p>
+    </div>
+  </div>
+
+  <section id="bio">
+    <div class="wrap">
+      <hr class="rule">
+      <div class="bio-grid">
+        <div class="bio-copy">
+          <p><span class="dropcap">أ</span>حمد زايد — اللي كل الناس بتناديه «العميد». بيدرّس التاريخ لأولى وتانية وتالتة ثانوي من أكتر من ١٠ سنين. بدأ من سناتر الجيزة اللي عمرها ما فضيت، والشرح دلوقتي أونلاين لكل محافظات مصر.</p>
+          <p>وزارة التعليم بتبعته يحاضر في محافظات تانية، وشارك في تأسيس كتاب «المؤرخ»، وبيظهر على التليفزيون يفسّر التاريخ للناس.</p>
+          <p>وبيفتتح كل محاضرة بجملته: «التاريخ لأهل التاريخ». دي مش شعار — دي طريقته: تاريخ بيتفهم ويتفتكر، مش بيتحفظ.</p>
+          <p>ومن هنا بدأت منصة «العميد»: كورسات أونلاين لكل الصفوف — عام وبكالوريا — والأسعار ظاهرة قدامك، وحسابك بيفتح المحاضرات على طول.</p>
+          <a class="btn btn-small" href="courses.html">شوف الكورسات والأسعار</a>
+        </div>
+        <div class="bio-side">
+          <figure class="bio-photo">
+            <div class="file-photo">صورة حقيقية: العميد</div>
+            <figcaption>أحمد زايد — «العميد»</figcaption>
+          </figure>
+          <div class="id-card">
+            <h3>بطاقة العميد</h3>
+            <dl>
+              <dt>الصفوف</dt><dd>أولى وتانية وتالتة ثانوي — عام وبكالوريا</dd>
+              <dt>الخبرة</dt><dd>١٠ سنين</dd>
+              <dt>الكتاب</dt><dd>«المؤرخ»</dd>
+              <dt>التليفزيون</dt><dd>بيشرح التاريخ</dd>
+              <dt>المحاضرات</dt><dd>أونلاين — لكل مصر</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="archive">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>من الأرشيف</h2>
+        <span class="sec-sub">مش أرقام على ورق — دي أوراق.</span>
+      </div>
+      <hr class="rule">
+      <div class="files-grid">
+        <figure class="file-card">
+          <div class="file-photo">صورة حقيقية: قاعات مليانة طلبة</div>
+          <figcaption>قاعاتنا بتفضل مليانة</figcaption>
+        </figure>
+        <figure class="file-card">
+          <div class="file-photo">صورة حقيقية: زيارة وزارة التعليم</div>
+          <figcaption>وزارة التعليم بتبعتلي أحاضر في محافظات تانية</figcaption>
+        </figure>
+        <figure class="file-card">
+          <div class="file-photo">صورة حقيقية: كتاب «المؤرخ»</div>
+          <figcaption>شاركت في تأسيس كتاب «المؤرخ»</figcaption>
+        </figure>
+        <figure class="file-card">
+          <div class="file-photo">صورة حقيقية: الظهور التلفزيوني</div>
+          <figcaption>بفسّر التاريخ على التليفزيون</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>التاريخ لأهل التاريخ… تعالا تبقى منهم.</h2>
+        <a class="btn" href="journey.html">ابدأ الرحلة</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>العميد</h4>
+        <p>أحمد زايد — مدرس التاريخ لأولى وتانية وتالتة ثانوي. المنصة أونلاين — لكل محافظات مصر.</p>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="#">كلّم العميد على واتساب</a></li>
+          <li><a href="#">قناة الواتساب</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>روابط</h4>
+        <ul>
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="courses.html">الكورسات</a></li>
+          <li><a href="about.html">عن العميد</a></li>
+          <li><a href="index.html#faq">أسئلة أهل التاريخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <nav class="socials" aria-label="حسابات التواصل">
+        <a href="#">يوتيوب</a><a href="#">فيسبوك</a><a href="#">تيك توك</a><a href="#">إنستجرام</a><a href="#">تليجرام</a>
+      </nav>
+      <div class="copy">© ٢٠٢٦ منصة العميد — التاريخ لأهل التاريخ</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

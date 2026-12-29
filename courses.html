@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كورساتي — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F0F1E8;
+    --paper-2:#E4E7D9;
+    --ink:#22231F;
+    --ink-2:#3E3F37;
+    --muted:#6E6F62;
+    --red:#B2352A;
+    --green:#28453A;
+    --hair:#C2C4B1;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; overflow-x:clip; }
+  body{ overflow-x:clip; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+  body{
+    font-family:'IBM Plex Sans Arabic', Tahoma, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.8;
+    background-image:
+      linear-gradient(to right, rgba(40,69,58,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(40,69,58,.045) 1px, transparent 1px);
+    background-size:96px 96px;
+  }
+  .wrap{ max-width:1200px; margin-inline:auto; padding-inline:28px; }
+  h1,h2,.display{ font-family:'Rakkas', 'IBM Plex Sans Arabic', serif; font-weight:400; line-height:1.1; }
+
+  /* ===== شريط العدد + الهيدر ===== */
+  .issue-strip{ background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:500; }
+  .issue-strip .wrap{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding-block:5px; }
+  .issue-strip .mid{ color:var(--paper); opacity:.75; }
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:2px solid var(--ink);
+  }
+  .site-header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:12px; }
+  .brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); }
+  .brand-mark{
+    width:46px; height:46px; border-radius:50%;
+    border:2.5px solid var(--red); color:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rakkas', serif; font-size:19px; transform:rotate(-7deg);
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--red);
+  }
+  .brand-name{ font-family:'Rakkas', serif; font-size:27px; line-height:1; }
+  .brand-sub{ display:block; font-size:11.5px; color:var(--muted); line-height:1.5; }
+  .site-nav{ display:flex; gap:26px; }
+  .site-nav a{ color:var(--ink); text-decoration:none; font-size:15.5px; font-weight:500; }
+  .site-nav a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+  .site-nav a[aria-current="page"]{ color:var(--red); text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+
+  .btn{
+    display:inline-block; font-family:'IBM Plex Sans Arabic', sans-serif;
+    font-size:16.5px; font-weight:600; text-decoration:none; line-height:1.4;
+    padding:11px 28px 13px; border:2px solid var(--ink); border-radius:3px;
+    color:var(--ink); background:var(--paper); cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{ transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary{ background:var(--ink); color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+  .btn-primary:hover{ box-shadow:2px 2px 0 var(--red); }
+  .btn-small{ font-size:15px; padding:7px 20px 9px; box-shadow:3px 3px 0 var(--ink); }
+  a:focus-visible, button:focus-visible{ outline:3px solid var(--red); outline-offset:3px; }
+
+  /* ===== عنوان الصفحة ===== */
+  .page-head{ padding-block:48px 26px; }
+  .page-head h1{ font-size:clamp(56px, 7vw, 96px); letter-spacing:-.5px; margin-bottom:10px; }
+  .page-head p{ font-size:19px; color:var(--ink-2); max-width:52ch; }
+
+  .rule{ border:0; border-top:2.5px solid var(--ink); height:0; margin-bottom:26px; position:relative; }
+  .rule::after{ content:""; position:absolute; top:3px; right:0; left:0; border-top:1px solid var(--ink); }
+
+  /* ===== فرز الكورسات ===== */
+  section{ padding-block:14px 20px; }
+  .filter-box{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    box-shadow:5px 5px 0 var(--ink); padding:16px 20px 18px;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .filter-row{ display:flex; align-items:center; gap:8px 18px; flex-wrap:wrap; }
+  .filter-label{ font-family:'Rakkas', serif; font-size:25px; line-height:1; color:var(--red); min-width:70px; }
+  .filter-opts{ display:flex; gap:10px; flex-wrap:wrap; }
+  .f-opt{
+    font-family:'IBM Plex Sans Arabic', sans-serif; font-size:15.5px; font-weight:600;
+    color:var(--ink); background:var(--paper); border:2px solid var(--ink); border-radius:3px;
+    padding:6px 18px 8px; cursor:pointer; line-height:1.4;
+  }
+  .f-opt:hover{ background:var(--paper-2); }
+  .f-opt[aria-pressed="true"]{ background:var(--ink); color:var(--paper); box-shadow:3px 3px 0 var(--red); }
+
+  .results-line{ margin:22px 0 16px; font-size:16px; font-weight:500; color:var(--muted); }
+  .results-line b{ color:var(--ink); font-weight:700; }
+
+  .courses-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .course{
+    border:2px solid var(--ink); border-radius:4px; background:var(--paper);
+    padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+  .course .c-grade{ font-size:15px; font-weight:700; color:var(--red); line-height:1.5; }
+  .course h3{ font-family:'Rakkas', serif; font-weight:400; font-size:24px; line-height:1.35; }
+  .course .desc{ color:var(--muted); font-size:14.5px; line-height:1.65; }
+  .course .price{ margin-top:auto; padding-top:8px; font-size:27px; font-weight:700; line-height:1.3; }
+  .course .price small{ font-size:14px; font-weight:500; color:var(--muted); }
+  .course .btn{ align-self:flex-start; margin-top:8px; }
+
+  /* ===== الشريط الغامق ===== */
+  .cta-band{
+    background:var(--ink); color:var(--paper); border-radius:6px;
+    padding:58px 26px 60px; text-align:center; margin-bottom:8px;
+    background-image:
+      linear-gradient(to right, rgba(240,241,232,.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(240,241,232,.045) 1px, transparent 1px);
+    background-size:72px 72px;
+  }
+  .cta-band h2{ font-size:clamp(34px, 4.6vw, 56px); margin-bottom:26px; }
+  .cta-band .btn{ background:var(--paper); color:var(--ink); border-color:var(--paper); box-shadow:4px 4px 0 var(--red); }
+
+  /* ===== الفوتر ===== */
+  .site-footer{ border-top:2px solid var(--ink); margin-top:56px; padding-block:36px 26px; background:var(--paper-2); }
+  .footer-grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:30px; margin-bottom:28px; }
+  .footer-grid h4{ font-family:'Rakkas', serif; font-weight:400; font-size:22px; margin-bottom:8px; }
+  .footer-grid p, .footer-grid a{ font-size:15.5px; color:var(--ink-2); }
+  .footer-grid ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .footer-grid a{ text-decoration:none; }
+  .footer-grid a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .footer-bottom{
+    border-top:1px solid var(--hair); padding-top:16px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .socials{ display:flex; gap:18px; flex-wrap:wrap; }
+  .socials a{ font-size:14.5px; font-weight:500; color:var(--ink-2); text-decoration:none; }
+  .socials a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:4px; }
+  .copy{ font-size:13.5px; color:var(--muted); }
+
+  /* ===== الموبايل ===== */
+  @media (max-width: 920px){
+    .site-nav{ display:none; }
+    .courses-grid{ grid-template-columns:repeat(2,1fr); }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width: 640px){
+    .issue-strip .mid{ display:none; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding-inline:18px; }
+    .brand-sub{ display:none; }
+    .courses-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr; gap:22px; }
+    .page-head{ padding-top:34px; }
+    .filter-label{ min-width:0; width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="issue-strip">
+  <div class="wrap">
+    <span>العدد الأول — السنة الدراسية ٢٠٢٦ / ٢٠٢٧</span>
+    <span class="mid">التاريخ لأهل التاريخ</span>
+    <span>أونلاين — لكل محافظات مصر</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">العميد</span>
+      <span>
+        <span class="brand-name">العميد</span>
+        <span class="brand-sub">أحمد زايد — مدرس التاريخ</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="التنقل الرئيسي">
+      <a href="index.html">الرئيسية</a>
+      <a href="courses.html" aria-current="page">الكورسات</a>
+      <a href="about.html">عن العميد</a>
+      <a href="index.html#faq">الأسئلة</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="journey.html">ادخل الرحلة</a>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>كورساتي</h1>
+      <p>اختار النوع، وبعدها السنة — والنتايج تظهر على طول. الأسعار قدامك من غير ما تسجل.</p>
+    </div>
+  </div>
+
+  <section aria-label="فرز الكورسات">
+    <div class="wrap">
+      <div class="filter-box">
+        <div class="filter-row">
+          <span class="filter-label">الشعبة</span>
+          <div class="filter-opts" id="typeOpts" role="group" aria-label="الشعبة">
+            <button type="button" class="f-opt" data-type="عام" aria-pressed="true">عام</button>
+            <button type="button" class="f-opt" data-type="أزهر" aria-pressed="false">أزهر</button>
+            <button type="button" class="f-opt" data-type="بكالوريا" aria-pressed="false">بكالوريا</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">السنة</span>
+          <div class="filter-opts" id="yearOpts" role="group" aria-label="السنة الدراسية"></div>
+        </div>
+      </div>
+      <p class="results-line" id="resultsLine" aria-live="polite"></p>
+      <div class="courses-grid" id="coursesGrid"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>التاريخ لأهل التاريخ… تعالا تبقى منهم.</h2>
+        <a class="btn" href="journey.html">ابدأ الرحلة</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>العميد</h4>
+        <p>أحمد زايد — مدرس التاريخ لأولى وتانية وتالتة ثانوي. المنصة أونلاين — لكل محافظات مصر.</p>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="#">كلّم العميد على واتساب</a></li>
+          <li><a href="#">قناة الواتساب</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>روابط</h4>
+        <ul>
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="courses.html">الكورسات</a></li>
+          <li><a href="about.html">عن العميد</a></li>
+          <li><a href="index.html#faq">أسئلة أهل التاريخ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <nav class="socials" aria-label="حسابات التواصل">
+        <a href="#">يوتيوب</a><a href="#">فيسبوك</a><a href="#">تيك توك</a><a href="#">إنستجرام</a><a href="#">تليجرام</a>
+      </nav>
+      <div class="copy">© ٢٠٢٦ منصة العميد — التاريخ لأهل التاريخ</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const grades = [
+    { id:'g1', type:'عام', year:'أولى', name:'أولى ثانوي عام', p:{ m:80, t:250, y:650, s:20 } },
+    { id:'g2', type:'عام', year:'تانية', name:'تانية ثانوي عام', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'g3', type:'عام', year:'تالتة', name:'تالتة ثانوي عام', p:{ m:120, t:350, y:900, s:25 } },
+    { id:'a1', type:'أزهر', year:'أولى', name:'أولى ثانوي أزهر', p:{ m:80, t:250, y:650, s:20 } },
+    { id:'a2', type:'أزهر', year:'تانية', name:'تانية ثانوي أزهر', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'a3', type:'أزهر', year:'تالتة', name:'تالتة ثانوي أزهر', p:{ m:120, t:350, y:900, s:25 } },
+    { id:'b1', type:'بكالوريا', year:'أولى', name:'أولى بكالوريا', p:{ m:100, t:300, y:800, s:20 } },
+    { id:'b2', type:'بكالوريا', year:'تانية', name:'تانية بكالوريا', p:{ m:120, t:350, y:900, s:25 } }
+  ];
+  const packs = [
+    { k:'m', title:'الاشتراك الشهري', desc:'شهر واحد — المنهج شهر بشهر + امتحانات ومتابعة', small:'في الشهر' },
+    { k:'t', title:'بالترم', desc:'الترم كامل — المنهج + مراجعة', small:'الترم' },
+    { k:'y', title:'بالسنة', desc:'السنة كاملة — المنهج كله + امتحانات ومتابعة', small:'السنة' },
+    { k:'s', title:'بالحصة', desc:'حصة واحدة — تجرب الطريقة قبل ما تكمل', small:'الحصة' }
+  ];
+  const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+  const state = { type:'عام', year:'all' };
+  const typeOpts = document.getElementById('typeOpts');
+  const yearOpts = document.getElementById('yearOpts');
+  const grid = document.getElementById('coursesGrid');
+  const resultsLine = document.getElementById('resultsLine');
+
+  function yearsFor(type){
+    const ys = [];
+    grades.forEach(g => { if (g.type === type && !ys.includes(g.year)) ys.push(g.year); });
+    return ys;
+  }
+  function render(){
+    const years = yearsFor(state.type);
+    if (state.year !== 'all' && !years.includes(state.year)) state.year = 'all';
+    yearOpts.innerHTML = ['all'].concat(years).map(y =>
+      '<button type="button" class="f-opt" data-year="' + y + '" aria-pressed="' + (state.year === y) + '">' +
+      (y === 'all' ? 'كل السنين' : y) + '</button>'
+    ).join('');
+    typeOpts.querySelectorAll('.f-opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.type === state.type));
+
+    const list = grades.filter(g => g.type === state.type && (state.year === 'all' || g.year === state.year));
+    grid.innerHTML = list.flatMap(g => packs.map(p =>
+      '<article class="course">' +
+        '<p class="c-grade">' + g.name + '</p>' +
+        '<h3>' + p.title + '</h3>' +
+        '<p class="desc">' + p.desc + '</p>' +
+        '<div class="price">' + ar(g.p[p.k]) + ' جنيه <small>' + p.small + '</small></div>' +
+        '<a class="btn btn-primary btn-small" href="journey.html?g=' + g.id + '&amp;p=' + p.k + '">اشترك</a>' +
+      '</article>'
+    )).join('');
+
+    const count = list.length * packs.length;
+    resultsLine.innerHTML = '<b>' + state.type + '</b> — ' + (state.year === 'all' ? 'كل السنين' : state.year) +
+      ' — ' + ar(count) + (count <= 10 ? ' كورسات' : ' كورس');
+  }
+
+  typeOpts.addEventListener('click', e => {
+    const b = e.target.closest('.f-opt'); if (!b) return;
+    state.type = b.dataset.type; state.year = 'all'; render();
+  });
+  yearOpts.addEventListener('click', e => {
+    const b = e.target.closest('.f-opt'); if (!b) return;
+    state.year = b.dataset.year; render();
+  });
+  render();
+</script>
+
+</body>
+</html>
