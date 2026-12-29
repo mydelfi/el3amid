@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حسابي — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body data-page="account" data-title="حسابي">
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="maincol">
+    <header class="topbar" id="top"></header>
+    <main class="content">
+
+      <section class="card sh">
+        <h2 style="font-size:32px;margin-bottom:10px">حسابي</h2>
+        <div class="ph-row" style="margin-bottom:8px"><span class="avatar" id="avaBig"></span><span><b id="whoName"></b> — <span id="whoGrade"></span></span></div>
+        <div class="kv"><span>الاسم</span><b id="kvName"></b></div>
+        <div class="kv"><span>الموبايل</span><b id="kvPhone"></b></div>
+        <div class="kv"><span>الصف</span><b id="kvGrade"></b></div>
+        <div class="kv"><span>كلمة السر</span><span class="btn off btn-small">تغيير كلمة السر</span></div>
+        <div class="kv"><span>اشتراكك</span><b id="kvPack"></b></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <a class="btn danger btn-small" href="journey.html">خروج</a>
+          <button type="button" class="btn btn-small" id="resetBtn">رجّع النسخة التجريبية لأولها</button>
+        </div>
+      </section>
+
+      <p class="sec-note">دي بيانات النسخة التجريبية — الحساب الحقيقي وتغيير كلمة السر لسه مش مبنيين.</p>
+
+    </main>
+  </div>
+</div>
+<script src="platform.js"></script>
+<script>
+(function () {
+  var s = P.state;
+  document.getElementById('avaBig').textContent = s.name.trim().charAt(0);
+  document.getElementById('whoName').textContent = s.name;
+  document.getElementById('whoGrade').textContent = s.gradeName;
+  document.getElementById('kvName').textContent = s.name;
+  document.getElementById('kvPhone').textContent = s.phone;
+  document.getElementById('kvGrade').textContent = s.gradeName;
+  document.getElementById('kvPack').textContent = s.pack;
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    try { localStorage.removeItem('3amid_student_v2'); } catch (e) {}
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>

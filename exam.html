@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحان المحاضرة ٦ — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body data-page="exam" data-title="امتحان المحاضرة ٦">
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="maincol">
+    <header class="topbar" id="top"></header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<script src="platform.js"></script>
+<script>
+(function () {
+  var L = 6, LET = ['أ', 'ب', 'ج', 'د'];
+  var Q = [
+    { q: 'في أي سنة اتعملت معركة حطين؟', o: ['١١٤٧', '١١٨٧', '١٢٠٤', '١٢٥٠'], a: 1 },
+    { q: 'مين اللي قاد المسلمين في معركة حطين؟', o: ['صلاح الدين الأيوبي', 'عماد الدين زنكي', 'الظاهر بيبرس', 'قطز'], a: 0 },
+    { q: 'الدولة الأيوبية قامت بعد انتهاء دولة إيه؟', o: ['الدولة العثمانية', 'الدولة الفاطمية', 'دولة المماليك', 'الدولة الطولونية'], a: 1 },
+    { q: 'في أي شهر اتعملت معركة حطين؟', o: ['يوليو', 'يناير', 'مارس', 'نوفمبر'], a: 0 },
+    { q: 'القلعة اللي بناها صلاح الدين في القاهرة اسمها إيه؟', o: ['قلعة قايتباي', 'قلعة الجبل (قلعة صلاح الدين)', 'قلعة محمد علي', 'قلعة نابليون'], a: 1 },
+    { q: 'القدس استُرجعت بعد حطين على إيد مين؟', o: ['نور الدين محمود', 'صلاح الدين', 'شجر الدر', 'بيبرس'], a: 1 },
+    { q: 'الدولة الأيوبية اتقسمت بعد وفاة مين؟', o: ['صلاح الدين', 'الكامل محمد', 'توران شاه', 'العاضد'], a: 0 },
+    { q: 'الحملة الصليبية اللي وقفها المصريون في المنصورة سنة ١٢٥٠ كانت الحملة...', o: ['الثالثة', 'الخامسة', 'السابعة', 'التاسعة'], a: 2 },
+    { q: 'الوزير اللي كان قبل صلاح الدين في مصر وكان عمّه اسمه...', o: ['أسد الدين شيركوه', 'شجر الدر', 'قطز', 'بيبرس'], a: 0 },
+    { q: 'صلاح الدين اتولى وزارة مصر في عهد الخليفة الفاطمي...', o: ['العاضد', 'المستنصر', 'الحاكم بأمر الله', 'الظاهر'], a: 0 }
+  ];
+
+  var retake = new URLSearchParams(location.search).get('retake') === '1';
+  var box = document.getElementById('content');
+  var s = P.state;
+
+  if (!s.videoDone[L]) {
+    box.innerHTML =
+      '<section class="card sh">' +
+        '<h2 style="font-size:34px;margin-bottom:8px">الامتحان مقفول</h2>' +
+        '<p class="muted" style="font-size:16px;margin-bottom:14px">امتحان المحاضرة ٦ بيفتح بعد ما تخلّص المحاضرة — ارجع كمّلها الأول.</p>' +
+        '<a class="btn btn-primary" href="lecture.html?l=' + L + '">روح للمحاضرة ٦</a>' +
+      '</section>';
+    return;
+  }
+
+  var stored = s.exams[L];
+  if (stored && stored.answers && !retake) { renderResult(stored.answers.slice()); return; }
+
+  var answers = new Array(Q.length).fill(null);
+  var idx = 0, left = 360, timer = null;
+
+  box.innerHTML =
+    '<div class="stack" style="gap:14px">' +
+      '<section class="card sm exam-top">' +
+        '<span><b>امتحان المحاضرة ٦</b> — الدولة الأيوبية</span>' +
+        '<span id="qCount"></span>' +
+        '<span id="clock"></span>' +
+      '</section>' +
+      '<div class="dots" id="dots" style="padding:0 2px"></div>' +
+      '<section class="card sh" id="qCard"></section>' +
+      '<div class="btnrow" id="btns"></div>' +
+    '</div>';
+
+  function updateClock() {
+    document.getElementById('clock').textContent = 'الباقي ' + P.ar(Math.floor(left / 60)) + ':' + P.ar(String(left % 60).padStart(2, '0'));
+  }
+
+  function renderQ() {
+    document.getElementById('qCount').textContent = 'سؤال ' + P.ar(idx + 1) + ' من ' + P.ar(Q.length);
+    document.getElementById('dots').innerHTML = Q.map(function (_, i) {
+      var c = i < idx ? 'done' : i === idx ? 'now' : '';
+      return '<span class="dot ' + c + '">' + P.ar(i + 1) + '</span>';
+    }).join('');
+    var q = Q[idx];
+    var card = document.getElementById('qCard');
+    card.innerHTML = '<h2 class="q">' + P.ar(idx + 1) + ') ' + q.q + '</h2><div class="qopts">' +
+      q.o.map(function (o, j) {
+        return '<button type="button" class="qopt" data-j="' + j + '" aria-pressed="' + (answers[idx] === j) + '">' +
+          '<span class="k">' + LET[j] + '</span><span>' + o + '</span></button>';
+      }).join('') + '</div>';
+    card.querySelectorAll('.qopt').forEach(function (b) {
+      b.addEventListener('click', function () { answers[idx] = +b.dataset.j; renderQ(); });
+    });
+
+    var btns = document.getElementById('btns');
+    btns.innerHTML =
+      '<button type="button" class="btn' + (idx === 0 ? ' off' : '') + '" id="prevBtn"' + (idx === 0 ? ' disabled' : '') + '>السؤال اللي فات</button>' +
+      (idx === Q.length - 1
+        ? '<button type="button" class="btn btn-primary" id="nextBtn">سلّم الامتحان</button>'
+        : '<button type="button" class="btn btn-primary" id="nextBtn">السؤال اللي بعده ←</button>');
+    var pb = document.getElementById('prevBtn');
+    if (idx > 0) pb.addEventListener('click', function () { idx--; renderQ(); });
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      if (idx === Q.length - 1) submit(); else { idx++; renderQ(); }
+    });
+  }
+
+  function submit() {
+    if (timer) { clearInterval(timer); timer = null; }
+    var score = 0;
+    Q.forEach(function (q, i) { if (answers[i] === q.a) score++; });
+    P.state.exams[L] = { score: score, answers: answers.slice(), date: 'النهاردة' };
+    P.save();
+    renderResult(answers.slice());
+  }
+
+  function renderResult(ans) {
+    if (timer) { clearInterval(timer); timer = null; }
+    var score = 0;
+    Q.forEach(function (q, i) { if (ans[i] === q.a) score++; });
+    var rows = Q.map(function (q, i) {
+      var ok = ans[i] === q.a;
+      var txt = ok
+        ? 'سؤال ' + P.ar(i + 1) + ': ' + LET[ans[i]] + ') ' + q.o[ans[i]]
+        : 'سؤال ' + P.ar(i + 1) + ': ' + (ans[i] === null ? 'مفيش إجابة' : 'اخترت «' + LET[ans[i]] + '»') + ' — الصح «' + LET[q.a] + ') ' + q.o[q.a] + '»';
+      return '<div class="rrow"><span class="mark ' + (ok ? 'ok' : 'x') + '">' + (ok ? '✓' : '✗') + '</span>' +
+        '<span class="t">' + txt + '</span><span class="rs">' + (ok ? 'صح' : 'غلط') + '</span></div>';
+    }).join('');
+    var note = score >= 5
+      ? '<p class="msg ok" style="font-size:15px">عدّيت ✓ — المحاضرة ٧ (دولة المماليك) اتفتحت.</p>'
+      : '<p class="msg" style="font-size:15px">محتاج ٥ على الأقل عشان المحاضرة اللي بعدها تتفتح — راجع نقط المحاضرة وجرّب تاني.</p>';
+    box.innerHTML =
+      '<section class="card sh">' +
+        '<div class="reshead"><span class="big-g">' + P.pct(score * 10) + '</span>' +
+        '<span>' + P.ar(score) + ' صح من ' + P.ar(Q.length) + ' — امتحان المحاضرة ٦</span></div>' +
+        note +
+      '</section>' +
+      '<section class="card sm">' + rows + '</section>' +
+      '<div class="btnrow">' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="lecture.html?l=6">ارجع للمحاضرة</a>' +
+        '<a class="btn btn-primary" href="my-courses.html#exams">شوف امتحاناتي</a></div>' +
+        '<a class="btn btn-small" href="exam.html?retake=1">عيد الامتحان</a>' +
+      '</div>';
+  }
+
+  updateClock();
+  renderQ();
+  timer = setInterval(function () {
+    left--;
+    if (left <= 0) { left = 0; updateClock(); submit(); return; }
+    updateClock();
+  }, 1000);
+})();
+</script>
+</body>
+</html>

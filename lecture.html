@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاضرة — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body data-page="lecture" data-title="كورساتي">
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="maincol">
+    <header class="topbar" id="top"></header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<script src="platform.js"></script>
+<script>
+(function () {
+  var LEC = {
+    6: { mins: 45, exam: true, points: [
+      'قيام الدولة الأيوبية بعد عماد الدين زنكي وصلاح الدين',
+      'معركة حطين سنة ١١٨٧ واسترداد القدس',
+      'مصر في عهد الأيوبيين — القلعة والمدارس'
+    ]},
+    7: { mins: 40, exam: false, points: [
+      'سقوط بغداد على إيد المغول سنة ١٢٥٨',
+      'معركة عين جالوت ١٢٦٠ — قطز وبيبرس',
+      'الظاهر بيبرس وحروبه ضد الصليبيين'
+    ]}
+  };
+
+  var n = parseInt(new URLSearchParams(location.search).get('l') || '6', 10);
+  if (!P.lec(n)) n = 6;
+  var L = P.lec(n), cur = P.current();
+  var box = document.getElementById('content');
+
+  if (n > cur) {
+    box.innerHTML =
+      '<section class="card sh">' +
+        '<h2 style="font-size:34px;margin-bottom:8px">المحاضرة ' + P.ar(n) + ' مقفولة</h2>' +
+        '<p class="muted" style="font-size:16px;margin-bottom:14px">خلّص المحاضرة ' + P.ar(cur) + ' الأول — امتحانها هو اللي بيفتح اللي بعدها.</p>' +
+        '<a class="btn btn-primary" href="lecture.html?l=' + cur + '">روح للمحاضرة ' + P.ar(cur) + '</a>' +
+      '</section>';
+    return;
+  }
+  if (!LEC[n]) {
+    box.innerHTML =
+      '<section class="card sh">' +
+        '<h2 style="font-size:34px;margin-bottom:8px">المحاضرة ' + P.ar(n) + ' خلصتها ✓</h2>' +
+        '<p class="muted" style="font-size:16px;margin-bottom:14px">دي نسخة تجريبية — صفحة المحاضرة مبنية كاملة للمحاضرات ٦ و٧ بس.</p>' +
+        '<a class="btn" href="my-courses.html">ارجع لكورساتي</a>' +
+      '</section>';
+    return;
+  }
+
+  var D = LEC[n];
+
+  function unitRows() {
+    return P.LECTURES.filter(function (x) { return x.u === L.u; }).map(function (x) {
+      var st = P.statusOf(x.n);
+      var chip = st === 'done' ? '<span class="chip done">خلصت ✓</span>'
+        : st === 'now' ? '<span class="chip now">دلوقتي ◀</span>'
+        : '<span class="chip lock">مقفولة</span>';
+      return '<a class="lrow" href="lecture.html?l=' + x.n + '"' + (x.n === n ? ' style="background:var(--paper-2)"' : '') + '>' +
+        '<span class="n">' + P.ar(x.n) + '</span><span class="t">' + x.t + '</span>' + chip + '</a>';
+    }).join('');
+  }
+
+  function doneBox() {
+    if (P.state.videoDone[n]) return '<span class="chip done">خلصت المحاضرة ✓</span>';
+    return '<span class="btn btn-primary btn-small" id="doneBtn" role="button" tabindex="0">خلصت المحاضرة ✓</span>';
+  }
+
+  function examBox() {
+    var e = P.state.exams[n];
+    if (!D.exam) {
+      return '<span class="chip lock">امتحان المحاضرة ' + P.ar(n) + ' — لسه مش جاهز</span>' +
+        '<span class="btn off btn-small" style="margin-top:8px">ابدأ الامتحان</span>';
+    }
+    if (e && e.score >= 5) {
+      return '<p>درجتك: <b>' + P.ar(e.score) + ' / ١٠</b></p>' +
+        '<a class="btn btn-primary btn-small" href="exam.html">شوف التصحيح</a>';
+    }
+    if (!P.state.videoDone[n]) {
+      return '<p>١٠ أسئلة — ٦ دقايق — بعد المحاضرة</p>' +
+        '<span class="chip lock">مقفول لحد ما تخلّص المحاضرة</span>' +
+        '<span class="btn off btn-small" style="margin-top:8px">ابدأ الامتحان</span>';
+    }
+    return '<p>١٠ أسئلة — ٦ دقايق — جاهز</p>' +
+      '<span class="chip now">جاهز — يلا بينا</span>' +
+      '<a class="btn btn-primary btn-small" style="margin-top:8px" href="exam.html">ابدأ الامتحان</a>';
+  }
+
+  function render() {
+    box.innerHTML =
+      '<div class="lec-head">' +
+        '<a class="btn btn-small" href="my-courses.html">→ كورساتي</a>' +
+        '<span class="lt">' + P.UNITS[L.u] + ' · المحاضرة ' + P.ar(n) + ' من ' + P.ar(P.LECTURES.length) + ' — <b>' + L.t + '</b></span>' +
+      '</div>' +
+
+      '<div class="lec-cols">' +
+        '<div class="stack">' +
+          '<section class="card sh">' +
+            '<div class="stage">' +
+              '<span class="play-c">▶</span>' +
+              '<span style="font-size:17px;font-weight:600">فيديو المحاضرة — ' + P.ar(D.mins) + ' دقيقة</span>' +
+              '<span class="muted" style="font-size:13.5px">الفيديو الحقيقي لسه هيتركّب هنا</span>' +
+            '</div>' +
+            '<div class="vbar"><span>١٢:٣٠</span><span class="bar"><i></i></span><span>' + P.ar(D.mins) + ':٠٠</span></div>' +
+            '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">' +
+              '<span id="doneArea">' + doneBox() + '</span>' +
+              '<span class="sec-note">في النسخة التجريبية: دوس «خلصت المحاضرة» عشان الامتحان يفتح.</span>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card sm pointbox">' +
+            '<h2 style="font-size:28px;margin-bottom:4px">نقط المحاضرة</h2>' +
+            '<ul>' + D.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
+          '</section>' +
+
+          '<div class="twocards">' +
+            '<section class="card sm">' +
+              '<h3 style="font-family:Rakkas,serif;font-weight:400;font-size:25px;margin-bottom:4px">مذكرة المحاضرة</h3>' +
+              '<p class="muted" style="font-size:14.5px;margin-bottom:10px">ملزمة الدرس PDF — تنزيل</p>' +
+              '<span class="btn off btn-small">نزّل المذكرة</span>' +
+              '<p class="sec-note" style="margin-top:8px">المذكرة لسه مش مرفوعة.</p>' +
+            '</section>' +
+            '<section class="card sm">' +
+              '<h3 style="font-family:Rakkas,serif;font-weight:400;font-size:25px;margin-bottom:4px">امتحان المحاضرة</h3>' +
+              '<div id="examArea" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">' + examBox() + '</div>' +
+            '</section>' +
+          '</div>' +
+        '</div>' +
+
+        '<aside class="card sm">' +
+          '<h3 style="font-family:Rakkas,serif;font-weight:400;font-size:25px;margin-bottom:2px">محاضرات الوحدة</h3>' +
+          unitRows() +
+        '</aside>' +
+      '</div>';
+
+    var db = document.getElementById('doneBtn');
+    if (db) {
+      var mark = function () {
+        P.state.videoDone[n] = true; P.save();
+        document.getElementById('doneArea').innerHTML = doneBox();
+        document.getElementById('examArea').innerHTML = examBox();
+      };
+      db.addEventListener('click', mark);
+      db.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mark(); } });
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

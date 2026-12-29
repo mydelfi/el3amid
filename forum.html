@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المنتدى — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body data-page="forum" data-title="المنتدى" data-search="1">
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="maincol">
+    <header class="topbar" id="top"></header>
+    <main class="content">
+
+      <div class="btnrow">
+        <button type="button" class="btn btn-primary" id="askBtn">اسأل سؤال</button>
+        <div class="tabs" id="filter" role="group" aria-label="فلتر المنتدى">
+          <button type="button" class="tab" data-f="all" aria-selected="true">الكل</button>
+          <button type="button" class="tab" data-f="q" aria-selected="false">أسئلة</button>
+          <button type="button" class="tab" data-f="ad" aria-selected="false">إعلانات العميد</button>
+        </div>
+      </div>
+
+      <section class="card sm hide" id="composerBox" aria-label="اكتب سؤالك">
+        <div class="composer">
+          <label for="askText" style="font-size:15px;font-weight:600">سؤالك للطلبة والعميد</label>
+          <textarea class="field" id="askText" placeholder="اكتب سؤالك هنا…"></textarea>
+          <div class="btnrow" style="justify-content:flex-start;gap:10px">
+            <button type="button" class="btn btn-primary btn-small" id="sendAsk">انشر السؤال</button>
+            <button type="button" class="btn btn-small" id="cancelAsk">إلغاء</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack" id="posts"></div>
+
+      <p class="sec-note">دي نسخة تجريبية — الأسئلة الجديدة بتتسجل على جهازك بس.</p>
+
+    </main>
+  </div>
+</div>
+<script src="platform.js"></script>
+<script>
+(function () {
+  var PINNED = {
+    ad: true, who: 'العميد — أحمد زايد', avatar: 'العميد', dean: true,
+    meta: 'إعلان مثبّت', text: 'امتحان الشهر الجاي يوم الجمعة — ذاكروا من نقط المحاضرات.'
+  };
+  var SEED = [
+    { id: 's1', who: 'محمود ع.', avatar: 'م', meta: 'تانية ثانوي عام · من ساعتين', text: 'إيه الفرق بين الدولة الفاطمية والأيوبية في كلمتين؟', replies: '٤ ردود', likes: '١٢ إعجاب', deanReplied: true },
+    { id: 's2', who: 'سلمى م.', avatar: 'س', meta: 'أولى ثانوي عام · من ٥ ساعات', text: 'حد عنده ملخص الوحدة التانية؟', replies: 'ردّين', likes: '٥ إعجابات' }
+  ];
+
+  var box = document.getElementById('posts');
+  var filter = 'all';
+  var s = P.state;
+  if (!s.posts) s.posts = [];
+
+  function postHtml(p) {
+    return '<article class="card sm post" data-kind="' + (p.ad ? 'ad' : 'q') + '" data-search="' + p.who + ' ' + p.text + '">' +
+      '<div class="ph-row"><span class="avatar' + (p.dean ? ' dean' : '') + '">' + p.avatar + '</span>' +
+      '<b>' + p.who + '</b><span>· ' + p.meta + '</span></div>' +
+      '<p class="pt">' + p.text + '</p>' +
+      (p.ad ? '' : p.mine
+        ? '<div class="pf"><span>٠ ردود</span><span>٠ إعجاب</span></div>'
+        : '<div class="pf"><span>' + p.replies + '</span><span>' + p.likes + '</span>' +
+          (p.deanReplied ? '<span class="chip now">العميد ردّ ✓</span>' : '') + '</div>') +
+      '</article>';
+  }
+
+  function render() {
+    var html = '';
+    if (filter !== 'q') html += postHtml(PINNED);
+    if (filter !== 'ad') {
+      s.posts.slice().reverse().forEach(function (t) {
+        html += postHtml({ who: s.name, avatar: s.name.trim().charAt(0), meta: s.gradeName + ' · دلوقتي', text: t, mine: true });
+      });
+      SEED.forEach(function (p) { html += postHtml(p); });
+    }
+    box.innerHTML = html;
+    var ps = document.getElementById('psearch');
+    if (ps && ps.value.trim() !== '') ps.dispatchEvent(new Event('input'));
+  }
+
+  document.getElementById('filter').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll('#filter .tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === b)); });
+    render();
+  });
+
+  var cbox = document.getElementById('composerBox'), ta = document.getElementById('askText');
+  document.getElementById('askBtn').addEventListener('click', function () {
+    cbox.classList.toggle('hide');
+    if (!cbox.classList.contains('hide')) ta.focus();
+  });
+  document.getElementById('cancelAsk').addEventListener('click', function () {
+    cbox.classList.add('hide'); ta.value = '';
+  });
+  document.getElementById('sendAsk').addEventListener('click', function () {
+    var v = ta.value.trim();
+    if (!v) { ta.focus(); return; }
+    s.posts.push(v); P.save();
+    ta.value = '';
+    cbox.classList.add('hide');
+    filter = 'all';
+    document.querySelectorAll('#filter .tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.f === 'all')); });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

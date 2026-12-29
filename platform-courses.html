@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كورسات — منصة العميد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body data-page="courses" data-title="كورسات" data-search="1">
+<div class="app" id="app">
+  <aside class="side" id="side"></aside>
+  <div class="maincol">
+    <header class="topbar" id="top"></header>
+    <main class="content">
+
+      <section class="card sm fbox" aria-label="فلتر الكورسات">
+        <div class="frow">
+          <span class="flbl">الشعبة</span>
+          <div class="tabs" id="typeOpts" role="group" aria-label="الشعبة"></div>
+        </div>
+        <div class="frow">
+          <span class="flbl">السنة</span>
+          <div class="tabs" id="yearOpts" role="group" aria-label="السنة الدراسية"></div>
+        </div>
+      </section>
+
+      <p class="sec-note" id="resultsLine" aria-live="polite"></p>
+      <div class="cgrid" id="coursesGrid"></div>
+
+    </main>
+  </div>
+</div>
+<script src="platform.js"></script>
+<script>
+(function () {
+  var grades = [
+    { id: 'g1', type: 'عام', year: 'أولى', name: 'أولى ثانوي عام', p: { m: 80, t: 250, y: 650, s: 20 } },
+    { id: 'g2', type: 'عام', year: 'تانية', name: 'تانية ثانوي عام', p: { m: 100, t: 300, y: 800, s: 20 } },
+    { id: 'g3', type: 'عام', year: 'تالتة', name: 'تالتة ثانوي عام', p: { m: 120, t: 350, y: 900, s: 25 } },
+    { id: 'a1', type: 'أزهر', year: 'أولى', name: 'أولى ثانوي أزهر', p: { m: 80, t: 250, y: 650, s: 20 } },
+    { id: 'a2', type: 'أزهر', year: 'تانية', name: 'تانية ثانوي أزهر', p: { m: 100, t: 300, y: 800, s: 20 } },
+    { id: 'a3', type: 'أزهر', year: 'تالتة', name: 'تالتة ثانوي أزهر', p: { m: 120, t: 350, y: 900, s: 25 } },
+    { id: 'b1', type: 'بكالوريا', year: 'أولى', name: 'أولى بكالوريا', p: { m: 100, t: 300, y: 800, s: 20 } },
+    { id: 'b2', type: 'بكالوريا', year: 'تانية', name: 'تانية بكالوريا', p: { m: 120, t: 350, y: 900, s: 25 } }
+  ];
+  var packs = [
+    { k: 'm', title: 'الاشتراك الشهري', desc: 'شهر واحد — المنهج شهر بشهر + امتحانات ومتابعة', small: 'في الشهر' },
+    { k: 't', title: 'بالترم', desc: 'الترم كامل — المنهج + مراجعة', small: 'الترم' },
+    { k: 'y', title: 'بالسنة', desc: 'السنة كاملة — المنهج كله + امتحانات ومتابعة', small: 'السنة' },
+    { k: 's', title: 'بالحصة', desc: 'حصة واحدة — تجرب الطريقة قبل ما تكمل', small: 'الحصة' }
+  ];
+  var TYPES = ['عام', 'أزهر', 'بكالوريا'];
+
+  var t0 = new URLSearchParams(location.search).get('t');
+  var state = { type: TYPES.indexOf(t0) > -1 ? t0 : 'عام', year: 'all' };
+  var typeOpts = document.getElementById('typeOpts');
+  var yearOpts = document.getElementById('yearOpts');
+  var grid = document.getElementById('coursesGrid');
+  var resultsLine = document.getElementById('resultsLine');
+  var ps = document.getElementById('psearch');
+
+  function yearsFor(type) {
+    var ys = [];
+    grades.forEach(function (g) { if (g.type === type && ys.indexOf(g.year) === -1) ys.push(g.year); });
+    return ys;
+  }
+
+  function render() {
+    var years = yearsFor(state.type);
+    if (state.year !== 'all' && years.indexOf(state.year) === -1) state.year = 'all';
+    typeOpts.innerHTML = TYPES.map(function (t) {
+      return '<button type="button" class="tab" data-type="' + t + '" aria-pressed="' + (state.type === t) + '" aria-selected="' + (state.type === t) + '">' + t + '</button>';
+    }).join('');
+    yearOpts.innerHTML = ['all'].concat(years).map(function (y) {
+      return '<button type="button" class="tab" data-year="' + y + '" aria-pressed="' + (state.year === y) + '" aria-selected="' + (state.year === y) + '">' + (y === 'all' ? 'كل السنين' : y) + '</button>';
+    }).join('');
+
+    var list = grades.filter(function (g) { return g.type === state.type && (state.year === 'all' || g.year === state.year); });
+    var mine = P.state.gradeId, myPack = 'y';
+    grid.innerHTML = list.map(function (g) {
+      return packs.map(function (p) {
+        var own = (g.id === mine && p.k === myPack);
+        var action = own
+          ? '<span class="chip done">معاك ✓</span>'
+          : '<a class="btn btn-primary btn-small" href="journey.html?g=' + g.id + '&amp;p=' + p.k + '">اشترك</a>';
+        return '<article class="course" data-search="' + g.name + ' ' + p.title + '">' +
+          '<p class="cg">' + g.name + '</p>' +
+          '<h3>' + p.title + '</h3>' +
+          '<p class="desc">' + p.desc + '</p>' +
+          '<div class="price">' + P.ar(g.p[p.k]) + ' جنيه <small>' + p.small + '</small></div>' +
+          action + '</article>';
+      }).join('');
+    }).join('');
+
+    var count = list.length * packs.length;
+    resultsLine.innerHTML = '<b>' + state.type + '</b> — ' + (state.year === 'all' ? 'كل السنين' : state.year) + ' — ' + P.ar(count) + (count <= 10 ? ' كورسات' : ' كورس');
+    if (ps && ps.value.trim() !== '') ps.dispatchEvent(new Event('input'));
+  }
+
+  typeOpts.addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    state.type = b.dataset.type; state.year = 'all'; render();
+  });
+  yearOpts.addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    state.year = b.dataset.year; render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
